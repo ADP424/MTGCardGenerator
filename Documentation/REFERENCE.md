@@ -183,6 +183,7 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Sketch` | — | Regular with a smaller title and nudged P/T / set symbol. |
 | `Playtest` | Rules Text: main `{end}` reminder | Default reminder is "TEST CARD". Honors `rotate<deg>`. |
 | `Pixel` | — | Pixel font and symbols, all-caps title and type. |
+| `Pipboy` | — | Fallout Pip-Boy frame. White OCR-A title and P/T, white Neo Sans type and rules text. Put `showcase/pipboy/mask/no_screen` before the color frame to remove the screen's glass tint over the art. |
 | `Monopoly`, `Coup`, `Demotivational Poster` | — | Mana cost relocated off the title line; themed fonts. |
 | `Chat` | Supertype/Type/Subtype ⏎ per window · Additional Title(s): username per extra window · Rules Text: one section per window · Frame(s): one window frame per section, each with `{offset:(x, y)}` | Title becomes the first window's inline username. |
 | `Poker` | — | Art drawn above the border, below the base overlay. |

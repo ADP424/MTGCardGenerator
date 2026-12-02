@@ -115,6 +115,7 @@ from model.showcase.mystical_archive.japan.JapaneseMysticalArchiveHorizontal imp
 )
 from model.showcase.neon.NeonDynasty import NeonDynasty
 from model.showcase.neon.ShortNeonDynasty import ShortNeonDynasty
+from model.showcase.Pipboy import Pipboy
 from model.showcase.pixel.Pixel import Pixel
 from model.showcase.Playtest import Playtest
 from model.showcase.promo.ExtendedPromo import ExtendedPromo
@@ -587,6 +588,7 @@ def process_spreadsheets(
         "playtest": Playtest,
         "pixel": Pixel,
         "short pixel": ShortPixel,
+        "pipboy": Pipboy,
         "monopoly": Monopoly,
         "coup": Coup,
         "chat": Chat,

@@ -326,6 +326,9 @@ LATO_ITALICS = "fonts/lato/lato_italics.ttf"
 
 MAXIMILIEN_REGULAR = "fonts/maximilien_regular/maximilien_regular.ttf"
 
+NEO_SANS = "fonts/neo_sans/neo_sans.ttf"
+NEO_SANS_ITALICS = "fonts/neo_sans/neo_sans_italics.ttf"
+
 NEUE_KABEL = "fonts/neue_kabel/neue_kabel.ttf"
 NEUE_KABEL_ITALICS = "fonts/neue_kabel/neue_kabel_italics.ttf"
 
@@ -347,6 +350,8 @@ NOTO_SANS_BENGALI = "fonts/noto/noto_sans_bengali.ttf"
 NOTO_EMOJI = "fonts/noto/noto_emoji.ttf"
 
 NUD_MOTOYA_EX_APORO = "fonts/nud_motoya_ex_aporo/nud_motoya_ex_aporo.ttf"
+
+OCR_A = "fonts/ocr_a/ocr_a.ttf"
 
 PIXEL = "fonts/pixel/pixel_regular.ttf"
 
