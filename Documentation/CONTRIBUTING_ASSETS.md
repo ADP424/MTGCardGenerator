@@ -102,6 +102,6 @@ Add the TTF under `fonts/<family>/`, then add a path constant in `src/constants.
 Good, self-contained contributions:
 
 - **Fix the mismatched stray files** flagged with `# TODO` comments in `FRAME_DIRECTORY_BASE_SIZES`.
-- **Fill out the showcase symbol sets**, Future Shifted, Playtest, Pixel, and Japanese Mystical Archive are all missing pieces.
+- **Fill out the showcase symbol sets**, Future Shifted, Playtest, Pixel, Wanted Poster, Breaking News, and Japanese Mystical Archive are all missing pieces.
 - **Set symbols** for more rarities and sets.
 - Clean `.kra` working files and `.png~` backups out of the asset tree, or move them to a `source/` folder.

@@ -95,8 +95,13 @@ from model.regular.RegularSplitRulesText import RegularSplitRulesText
 from model.room.Room import Room
 from model.saga.Saga import Saga
 from model.saga.TransformSaga import TransformSaga
+from model.showcase.BreakingNews import BreakingNews
 from model.showcase.ClearTextbox import ClearTextbox
 from model.showcase.Crystal import Crystal
+from model.showcase.double_feature.DoubleFeature import DoubleFeature
+from model.showcase.double_feature.DoubleFeaturePlaneswalker import (
+    DoubleFeaturePlaneswalker,
+)
 from model.showcase.extended.Extended import Extended
 from model.showcase.extended.ShortExtended import ShortExtended
 from model.showcase.Frameless import Frameless
@@ -104,6 +109,8 @@ from model.showcase.full_art_basic.FullArtBasicSNC import FullArtBasicSNC
 from model.showcase.full_art_basic.FullArtBasicTHB import FullArtBasicTHB
 from model.showcase.FullText import FullText
 from model.showcase.FutureShifted import FutureShifted
+from model.showcase.invention.Invention import Invention
+from model.showcase.invention.TextlessInvention import TextlessInvention
 from model.showcase.Japan import Japan
 from model.showcase.lotr.Ring import RingLOTR
 from model.showcase.lotr.Scroll import ScrollLOTR
@@ -126,6 +133,8 @@ from model.showcase.StainedGlass import StainedGlass
 from model.showcase.storybook.StorybookAdventure import StorybookAdventure
 from model.showcase.textless.MagicFest2025 import MagicFest2025
 from model.showcase.textless.Textless import Textless
+from model.showcase.Vault import Vault
+from model.showcase.WantedPoster import WantedPoster
 from model.showcase.Zendikar import Zendikar
 from model.split.fuse.Fuse import Fuse
 from model.split.Split import Split
@@ -133,7 +142,7 @@ from model.the_one_set.showcase.Chat import Chat
 from model.the_one_set.showcase.Coup import Coup
 from model.the_one_set.showcase.meme.DemotivationalPoster import DemotivationalPoster
 from model.the_one_set.showcase.Monopoly import Monopoly
-from model.the_one_set.showcase.news.BreakingNews import BreakingNews
+from model.the_one_set.showcase.news.TVNews import TVNews
 from model.the_one_set.showcase.Poker import Poker
 from model.the_one_set.showcase.transparent.Transparent import Transparent
 from model.token.ShortToken import ShortToken
@@ -589,11 +598,16 @@ def process_spreadsheets(
         "pixel": Pixel,
         "short pixel": ShortPixel,
         "pipboy": Pipboy,
+        "wanted poster": WantedPoster,
+        "breaking news": BreakingNews,
+        "vault": Vault,
+        "invention": Invention,
+        "textless invention": TextlessInvention,
         "monopoly": Monopoly,
         "coup": Coup,
         "chat": Chat,
         "poker": Poker,
-        "breaking news": BreakingNews,
+        "tv news": TVNews,
         "clear textbox": ClearTextbox,
         "crystal": Crystal,
         "stained glass": StainedGlass,
@@ -601,6 +615,8 @@ def process_spreadsheets(
         "short extended": ShortExtended,
         "neon dynasty": NeonDynasty,
         "short neon dynasty": ShortNeonDynasty,
+        "double feature": DoubleFeature,
+        "double feature planeswalker": DoubleFeaturePlaneswalker,
         "frameless": Frameless,
         "textless": Textless,
         "textless magic fest 2025": MagicFest2025,

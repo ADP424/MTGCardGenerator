@@ -3,6 +3,7 @@ from constants import (
     CARD_MANA_COST,
     CARD_RULES_TEXT,
     CARD_TITLE,
+    CARD_WATERMARK,
     CARD_WATERMARK_COLOR,
 )
 from model.Layer import Layer
@@ -181,16 +182,17 @@ class Room(RegularCard):
         (one for each rules text box because it's a room). Assumes the image is in RGBA format.
         """
 
+        full_watermark = self.get_metadata(CARD_WATERMARK)
         full_watermark_colors = self.get_metadata(CARD_WATERMARK_COLOR)
-
-        watermark_colors = full_watermark_colors.split("{end}")
-        first_watermark_colors = watermark_colors[0].strip()
-        second_watermark_colors = watermark_colors[1].strip() if len(watermark_colors) > 1 else first_watermark_colors
+        (first_watermark, first_watermark_colors), (second_watermark, second_watermark_colors) = (
+            self._get_watermark_entries(2)
+        )
 
         self.RULES_BOX_X = self.FIRST_RULES_BOX_X
         self.RULES_BOX_Y = self.FIRST_RULES_BOX_Y
         self.RULES_BOX_WIDTH = self.FIRST_RULES_BOX_WIDTH
         self.RULES_BOX_HEIGHT = self.FIRST_RULES_BOX_HEIGHT
+        self.set_metadata(CARD_WATERMARK, first_watermark)
         self.set_metadata(CARD_WATERMARK_COLOR, first_watermark_colors)
         super()._create_watermark_layer()
 
@@ -198,9 +200,11 @@ class Room(RegularCard):
         self.RULES_BOX_Y = self.SECOND_RULES_BOX_Y
         self.RULES_BOX_WIDTH = self.SECOND_RULES_BOX_WIDTH
         self.RULES_BOX_HEIGHT = self.SECOND_RULES_BOX_HEIGHT
+        self.set_metadata(CARD_WATERMARK, second_watermark)
         self.set_metadata(CARD_WATERMARK_COLOR, second_watermark_colors)
         super()._create_watermark_layer()
 
+        self.set_metadata(CARD_WATERMARK, full_watermark)
         self.set_metadata(CARD_WATERMARK_COLOR, full_watermark_colors)
 
     def _create_mana_cost_layer(self):

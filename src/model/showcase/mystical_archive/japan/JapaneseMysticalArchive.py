@@ -1,6 +1,9 @@
+import os
+
 from PIL import Image, ImageDraw
 
 from constants import CARD_TITLE, CARD_WATERMARK_COLOR, FRAMES_PATH
+from log import log
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
 from model.showcase.mystical_archive.japan.JapaneseMysticalArchiveHorizontal import (
@@ -95,7 +98,13 @@ class JapaneseMysticalArchive(JapaneseMysticalArchiveHorizontal):
 
     def _get_title_colors(self):
         raw = self.get_metadata(CARD_WATERMARK_COLOR) or ""
-        colors = [c.strip().lower() for c in raw.split("\n") if c.strip()]
+        colors = []
+        if "{skip}" not in raw:
+            for color in (c.strip().lower() for c in raw.split("\n") if c.strip()):
+                if os.path.isfile(f"{self.TITLE_FRAME_DIR}/top/{color}.png"):
+                    colors.append(color)
+                else:
+                    log(f"No Japanese Mystical Archive title frame for color '{color}'. Ignoring it.")
         if not colors:
             return [self.TITLE_COLOR_FALLBACK]
         return colors[:2]

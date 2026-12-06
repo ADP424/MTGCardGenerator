@@ -200,7 +200,7 @@ Standalone scripts in `tools/`, independent of the main pipeline:
 
 - **Mismatched frame sizes** in several directories, each flagged with a `# TODO` in `FRAME_DIRECTORY_BASE_SIZES` in `src/constants.py`.
 - **Frame families with no layout class**: any directory under `images/frames/` whose family isn't in [Reference §4](REFERENCE.md#4-frame-layouts) (most of `custom/`, roughly forty `showcase/` families, and older shapes like `attraction`, `vanguard`, `planechase`, `flip`, `mutate`, `aftermath`, `prototype`, `station`, `spree`) is only usable as a `Regular` backdrop and will often misalign.
-- **Incomplete showcase symbol sets**: Future Shifted, Playtest, Pixel, and Japanese Mystical Archive each lack part of the standard set and fall back to default art.
+- **Incomplete showcase symbol sets**: Future Shifted, Playtest, Pixel, Wanted Poster, Breaking News, and Japanese Mystical Archive each lack part of the standard set and fall back to default art.
 - **Unwired symbol directories**: several `images/mana_symbols/showcase/*` folders and `mana_symbols/purple` have art but no dict in `constants.py`.
 - **Unreferenced images** in `images/collector_info/`, `images/other/`, `images/mana_symbols/`, and `images/frames/old/icons/`.
 - **Working files in the asset tree**: `.kra` files and `.png~` backups in several folders.

@@ -56,8 +56,8 @@ The full spreadsheet format, frame layout tables, text markup, command-line flag
 | **Frame(s)** | Newline-separated frame paths ([§3](#3-the-frames-column-in-depth)). |
 | **Frame Layout** | Layout name plus optional modifier tokens ([§4](#4-frame-layouts)). |
 | **Rarity** | `common`, `uncommon`, `rare`, `mythic`, `land`, `lato`, `token`. Picks the set symbol and the footer initial (see `RARITY_TO_INITIAL` in `src/constants.py`). |
-| **Watermark** | Filename (no extension) under `images/collector_info/watermarks/`. |
-| **Watermark Color(s)** | One or two lines naming colors, e.g. `red`, `gold`, `artifact`. Two colors split left/right. The full list is `WATERMARK_COLORS` in `src/constants.py`. |
+| **Watermark** | Filename (no extension) under `images/collector_info/watermarks/`. On layouts with several watermarks (Split, Fuse, Room, Chat), one entry goes on every watermark; separate entries with `{end}` to give each its own, with `{skip}` for none (e.g. `duck{end}{skip}`). |
+| **Watermark Color(s)** | One or two lines naming colors, e.g. `red`, `gold`, `artifact`. Two colors split left/right. The full list is `WATERMARK_COLORS` in `src/constants.py`. On layouts with several watermarks, one entry colors every watermark; separate entries with `{end}` to color each separately, with `{skip}` for the default. |
 | **Category** | Grouping for collector numbering and tile sheets ([§2](#categories-and-collector-numbers)). `{skip}` means "parse but never render". |
 | **Creation Date** | `MM/DD/YYYY`. Used for sorting and date filtering. |
 | **Set** | Output folder and art folder. Multi-line = one copy per set ([§2](#multi-set-cards)). |
@@ -145,7 +145,7 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Transform Frontside` / `Transform Backside` | — | Backside row sets **Transform Frontside** to the front's title. Front's **Transform Hint** is the grey reverse P/T. |
 | `Meld Backside Top` / `Middle` / `Bottom` | — | Three landscape cards forming one meld back. |
 | `Modal Frontside` / `Modal Backside`, `Short Modal …` | — | **Additional Title(s)** = bottom-left type hint, **Transform Hint** = mana hint. |
-| `Split` / `Fuse` | Mana Cost ⏎ · Supertype/Type/Subtype ⏎ · Additional Title(s): second name · Rules Text: left `{end}` right (`{end}` reminder for Fuse) · Watermark Color(s): left `{end}` right | Landscape, two half-cards. |
+| `Split` / `Fuse` | Mana Cost ⏎ · Supertype/Type/Subtype ⏎ · Additional Title(s): second name · Rules Text: left `{end}` right (`{end}` reminder for Fuse) · Watermark / Watermark Color(s): one entry for both, or left `{end}` right | Landscape, two half-cards. A missing second type line is blank. |
 | `Token`, `Short Token`, `Tall Token`, `Textless Token` | — | Regular with a centered small-caps title; variants differ in text box height. |
 | `Token Transform Frontside` / `Backside`, `Textless Token Transform …` | — | Token styling on the transform layouts. |
 | `Planeswalker` | Mana Cost: cost ⏎ ability cost ⏎ … (`+1`, `-3`, `0`) · Rules Text: one section per ability | Ability boxes sized to their text. |
@@ -153,7 +153,7 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Class` | Mana Cost: cost ⏎ level cost ⏎ … · Additional Title(s): level name ⏎ … · Rules Text: one section per level | Level headers drawn between sections. |
 | `Adventure` / `Omen` / `Prepare` | Mana Cost ⏎ · Supertype/Type/Subtype ⏎ · Additional Title(s): side name · Rules Text: main `{end}` side | Second spell in a side box. |
 | `Battle` / `Transform Battle` | — | Landscape; otherwise standard elements. |
-| `Room` | Mana Cost ⏎ · Additional Title(s): second door · Rules Text: shared `{end}` left `{end}` right · Watermark Color(s): left `{end}` right | Landscape, two doors plus shared text. |
+| `Room` | Mana Cost ⏎ · Additional Title(s): second door · Rules Text: shared `{end}` left `{end}` right · Watermark / Watermark Color(s): one entry for both, or left `{end}` right | Landscape, two doors plus shared text. |
 | `Conspiracy` | — | Regular with a repositioned set symbol. |
 | `Edifice` | — | Regular with a white P/T plate (custom type). |
 | `Leveler` | Mana Cost: cost ⏎ level range ⏎ level range · Power/Toughness ⏎ ⏎ · Rules Text: three sections | Three tiers, each with its own P/T. |
@@ -172,6 +172,8 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Short Extended` | — | As `Extended`, but the rules text box is slightly shorter. |
 | `Neon Dynasty` | — | Regular geometry; title, type, rules, and P/T text are all white. |
 | `Short Neon Dynasty` | — | As `Neon Dynasty`, but the rules text box is shorter. |
+| `Double Feature` | — | Regular geometry; title, type, rules, and P/T text are all white. Frames live in `showcase/double_feature/`: the color frame (or `land/<color>`), then optionally `holo/<color>`, `legendary_crown/<color>`, and `power_toughness/<color>`. |
+| `Double Feature Planeswalker` | As `Planeswalker` | Identical to `Planeswalker`, but the title, type, and mana cost text are white (loyalty and ability costs already are) and the ability boxes use the solid backgrounds. |
 | `Frameless` | — | No frame art but a footer bar; all text white and outlined; rules text starts at the top of its box instead of being vertically centered. |
 | `Textless` | — | No rules text or watermark; white title/type/P-T text; type line and set symbol moved 711px lower. |
 | `Textless Magic Fest 2025` | — | As `Textless`, but with no type line or set symbol, and black P/T text. |
@@ -184,10 +186,15 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Playtest` | Rules Text: main `{end}` reminder | Default reminder is "TEST CARD". Honors `rotate<deg>`. |
 | `Pixel` | — | Pixel font and symbols, all-caps title and type. |
 | `Pipboy` | — | Fallout Pip-Boy frame. White OCR-A title and P/T, white Neo Sans type and rules text. Put `showcase/pipboy/mask/no_screen` before the color frame to remove the screen's glass tint over the art. |
+| `Vault` | — | Vault showcase frame. Regular fonts; mana cost sits lower and further in, rules text fits `showcase/vault/mask/rules`. Frames live in `showcase/vault/`: the color frame, then optionally `legendary_crown/<color>`, `power_toughness/<color>`, and `holo/<color>` (the holo frame includes the stamp). |
+| `Invention` | — | Kaladesh Inventions showcase frame. Regular geometry; Matrix title, type line and P/T. Frames live in `showcase/invention/`: one color frame (`regular`, `silver`, `darksteel`, `phyrexian`, or `colored/<color>` for a colored text box border), then optionally `power_toughness/<regular\|silver\|darksteel\|phyrexian>`. Title/type text turns white on the `darksteel`/`phyrexian` frames, and P/T text on the `darksteel`/`phyrexian` P/T plates. |
+| `Textless Invention` | — | As `Textless`, with the `showcase/invention/textless/<color>` frames (`<color>` also includes `base` and `phyrexian`); Matrix fonts and black text (white on `textless/phyrexian`). |
+| `Wanted Poster` | — | Outlaws of Thunder Junction wanted poster frame. All-caps Davison Americana title, split into a large name line and a smaller subtitle line after the first comma ("Geralf, the Fleshwright" → "GERALF," / "THE FLESHWRIGHT"); put a line break in the Title to choose the split yourself, and a title with no comma or line break is centered on one line. Mana cost runs top-to-bottom down the right side of the art (up to 6 symbols) with wanted poster pips; symbols without wanted art (hybrid, phyrexian, 10+) use the standard pips. All-caps Officina type line, Decour rules text, Arial Black P/T, and black footer text. Frames live in `showcase/wanted_poster/`: the color frame, then optionally `power_toughness/<color>` and `holo/<color>`. |
+| `Breaking News` | — | Outlaws of Thunder Junction "Prosperity Post" newspaper frame (not the landscape One Set `TV News` layout). Mana cost sits in the masthead to the right of the newspaper name; long costs shrink to fit. The mana cost and rules text use breaking news pips (including two-color, colorless and generic hybrid; symbols without breaking news art, like tap and phyrexian, use the standard pips). All-caps Saloon Girl title centered in the headline bar, all-caps Saloon Girl type line and P/T, standard rules text. Frames live in `showcase/breaking_news/`: the color frame (incl. `land`), then optionally `legendary_crown/<color>`, `power_toughness/<color>`, and `holo`. |
 | `Monopoly`, `Coup`, `Demotivational Poster` | — | Mana cost relocated off the title line; themed fonts. |
-| `Chat` | Supertype/Type/Subtype ⏎ per window · Additional Title(s): username per extra window · Rules Text: one section per window · Frame(s): one window frame per section, each with `{offset:(x, y)}` | Title becomes the first window's inline username. |
+| `Chat` | Frame(s): one `chat/window` frame per window, each with `{offset:(x, y)}` · Supertype/Type/Subtype ⏎ per window · Additional Title(s): username per extra window · Rules Text: one `{end}` section per window · Watermark / Watermark Color(s): one entry for every window, or one `{end}` entry per window | Title becomes the first window's inline username, colored by its window's Watermark Color(s). The mana cost goes on the far right of the first window's title bar, in place of its rarity symbol (an `{offset}` on Mana Cost moves it and gives the first window its rarity symbol back). The rarity symbol otherwise only appears in windows with a non-blank type line. Window N's frame offset positions its rules text, type line, rarity symbol and watermark (an `{offset}` on a rules section or type line overrides it). Titles, type lines and rules sections are index-aligned: a `{skip}` entry blanks only that window's value, and missing trailing entries are blank. |
 | `Poker` | — | Art drawn above the border, below the base overlay. |
-| `Breaking News` | Rules Text: main `{end}` red box | Landscape. Title and type share one bar. |
+| `TV News` | Rules Text: main `{end}` red box | Landscape. Title and type share one bar. |
 | `Promo` | — | White, drop-shadowed text; lower type line. |
 | `Extended Promo` / `Open House Promo` | — | Promo geometry with dark title, rules text, and P/T; type line stays white. |
 | `Full Art Basic THB` / `SNC` | — | Type line at the bottom; SNC draws the subtype separately on the right. |

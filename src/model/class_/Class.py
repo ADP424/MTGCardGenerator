@@ -302,9 +302,8 @@ class Class(RegularCard):
         )
         level_fallback_fonts = self._load_fallback_fonts(self.LEVEL_FONT, self.LEVEL_FONT_SIZE)
 
-        level_titles = [
-            title for title in self.get_metadata(CARD_ADDITIONAL_TITLES).split("\n") if len(title.strip()) > 0
-        ]
+        # Index-aligned with the levels: a blank line keeps the default "Level N" title, "{skip}" draws none
+        level_titles = [title.strip() for title in self.get_metadata(CARD_ADDITIONAL_TITLES).split("\n")]
 
         for idx, level_y in enumerate(self.level_header_y_axes):
             image = Image.new("RGBA", (self.RULES_TEXT_WIDTH, CLASS_HEADER.image.height), (0, 0, 0, 0))
@@ -352,7 +351,11 @@ class Class(RegularCard):
                 )
 
             # Draw the level title
-            level_title = level_titles[idx] if idx < len(level_titles) else f"Level {idx + 1}"
+            level_title = level_titles[idx] if idx < len(level_titles) else ""
+            if len(level_title) == 0:
+                level_title = f"Level {idx + 1}"
+            elif "{skip}" in level_title:
+                level_title = ""
             centered = len(cost) == 0
             title_length = self._get_ucs_chunks_length(level_title, level_font, level_fallback_fonts)
 

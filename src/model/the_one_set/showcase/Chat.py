@@ -6,11 +6,14 @@ from constants import (
     BARLOW,
     BARLOW_ITALICS,
     CARD_ADDITIONAL_TITLES,
+    CARD_FRAMES,
+    CARD_MANA_COST,
     CARD_RULES_TEXT,
     CARD_SUBTYPES,
     CARD_SUPERTYPES,
     CARD_TITLE,
     CARD_TYPES,
+    CARD_WATERMARK,
     CARD_WATERMARK_COLOR,
     COLOR_TAG_PATTERN,
     FRAMES_PATH,
@@ -96,12 +99,13 @@ class Chat(RegularCard):
         self.CHAT_TITLE_SEPARATOR_GAP = self.RULES_TEXT_MANA_SYMBOL_SPACING
 
         # Mana Cost
-        self.TITLE_BOX_X = 117
-        self.TITLE_BOX_Y = 60
-        self.TITLE_BOX_WIDTH = self.CARD_WIDTH - self.TITLE_BOX_X - 54
-        self.TITLE_BOX_HEIGHT = 153
-        self.MANA_COST_SYMBOL_SIZE = 107
-        self.MANA_COST_SYMBOL_OUTLINE_SIZE = 11
+        # Drawn right-aligned in the first window's title bar, in place of that window's rarity symbol
+        self.TITLE_BOX_X = self.CHAT_WINDOW_TITLE_BOX_X
+        self.TITLE_BOX_Y = self.CHAT_WINDOW_TITLE_BOX_Y
+        self.TITLE_BOX_WIDTH = self.CHAT_WINDOW_TITLE_BOX_WIDTH
+        self.TITLE_BOX_HEIGHT = self.CHAT_WINDOW_TITLE_BOX_HEIGHT
+        self.MANA_COST_SYMBOL_SIZE = 70
+        self.MANA_COST_SYMBOL_OUTLINE_SIZE = 7
         self.MANA_COST_SYMBOL_SHADOW_OFFSET = (0, 0)
         self.MANA_COST_TEXT_FONT = VERAMONO_BOLD
         self.MANA_COST_TEXT_COLOR = (255, 255, 255)
@@ -160,15 +164,29 @@ class Chat(RegularCard):
         self.ARTIST_FONT = VERAMONO_BOLD
         self.LEGAL_FONT = BARLOW
 
-        # Determine the rules text sections (one per chat window) and the window titles
-        full_rules_text = self.get_metadata(CARD_RULES_TEXT)
-        self.window_rules_texts = [text.strip() for text in full_rules_text.split("{end}")]
-        self.window_titles = [self.get_metadata(CARD_TITLE)] + [
-            title.strip() for title in self.get_metadata(CARD_ADDITIONAL_TITLES).split("\n") if len(title.strip()) > 0
+        # Determine the per-window values. Window N is the Nth "chat/window" line in Frame(s), and its frame
+        # offset is the default position of everything in it: rules text section N, type line N (and its
+        # rarity symbol), and watermark N. An {offset} written on a rules section or type line replaces it.
+        # Rules Text is split on "{end}"; Title + Additional Title(s) and the type columns are split per line.
+        # These are index-aligned: entry N belongs to window N, a "{skip}" entry leaves only that window's
+        # value blank, and missing trailing entries are blank. Watermark and Watermark Color(s) follow
+        # `_get_watermark_entries` instead: a single entry applies to every window.
+        self.window_frame_offsets = self._get_window_frame_offsets()
+        self.window_rules_texts = [text.strip() for text in self.get_metadata(CARD_RULES_TEXT).split("{end}")]
+        self.window_titles = [self.get_metadata(CARD_TITLE).strip()] + [
+            title.strip() for title in self.get_metadata(CARD_ADDITIONAL_TITLES).split("\n")
         ]
+        self.window_count = max(
+            len(self.window_frame_offsets), len(self.window_rules_texts), len(self._get_type_lines())
+        )
+        self.window_watermark_entries = self._get_watermark_entries(self.window_count)
 
         # Rendered chat title images, keyed by (window index, rules text font size)
         self._chat_title_image_cache: dict[tuple[int, int], Image.Image] = {}
+
+        # The left edge of the mana cost in the first window's title bar (in window coordinates),
+        # set by `_create_mana_cost_layer`. The first type line shrinks to fit left of it.
+        self._window_mana_cost_left: int | None = None
 
     def _create_title_layer(self):
         """
@@ -177,6 +195,42 @@ class Chat(RegularCard):
         """
 
         return
+
+    def _get_window_frame_offsets(self) -> list[tuple[int, int]]:
+        """
+        Get the offset of every chat window frame (each Frame(s) line whose path contains "chat/window"),
+        in order. These are the windows' default positions.
+
+        Returns
+        -------
+        list[tuple[int, int]]
+            One (x, y) offset per chat window frame.
+        """
+
+        offsets: list[tuple[int, int]] = []
+        for frame_line in self.get_metadata(CARD_FRAMES).split("\n"):
+            frame_path, directives = self._extract_directives(frame_line)
+            if "chat/window" in frame_path.lower():
+                offsets.append(self._get_directive_offset(directives))
+        return offsets
+
+    def _get_window_offset(self, index: int, directives: dict[str, str] | None = None) -> tuple[int, int]:
+        """
+        Resolve the position of an element in the given window: its own {offset} directive if it has one,
+        otherwise the window frame's offset (or (0, 0) if there aren't that many window frames).
+        """
+
+        if directives is not None and "offset" in directives:
+            return self._get_directive_offset(directives)
+        return self.window_frame_offsets[index] if index < len(self.window_frame_offsets) else (0, 0)
+
+    @staticmethod
+    def _with_offset(text: str, offset: tuple[int, int]) -> str:
+        """
+        Append an {offset} directive to a cell value.
+        """
+
+        return f"{text}{{offset:({offset[0]}, {offset[1]})}}"
 
     def _get_type_lines(self) -> list[tuple[str, str, str]]:
         """
@@ -201,76 +255,120 @@ class Chat(RegularCard):
             for idx in range(line_count)
         ]
 
-    def _get_type_line_offsets(self) -> list[tuple[int, int]]:
+    def _get_type_line_offset(self, index: int) -> tuple[int, int]:
         """
-        Get the directive offset of every type line that actually renders, in order.
-
-        Returns
-        -------
-        list[tuple[int, int]]
-            One (x, y) offset per rendered type line.
+        Resolve the position of window N's title bar: type line N's own {offset} if any, else the window's.
         """
 
-        offsets: list[tuple[int, int]] = []
-        for supertypes, types, subtypes in self._get_type_lines():
-            supertypes, supertype_directives = self._extract_directives(supertypes)
-            types, type_directives = self._extract_directives(types)
-            subtypes, subtype_directives = self._extract_directives(subtypes)
-            combined = f"{supertypes}{types}{subtypes}"
-            if len(combined.strip()) == 0 or "{skip}" in combined:
-                continue
-            offsets.append(
-                self._get_directive_offset({**supertype_directives, **type_directives, **subtype_directives})
-            )
-        return offsets
+        type_lines = self._get_type_lines()
+        directives: dict[str, str] = {}
+        if index < len(type_lines):
+            for cell in type_lines[index]:
+                directives.update(self._extract_directives(cell)[1])
+        return self._get_window_offset(index, directives)
 
-    def _get_rules_section_offsets(self) -> list[tuple[int, int]]:
+    def _get_rules_section_offset(self, index: int) -> tuple[int, int]:
         """
-        Get the directive offset of every rules text section that actually renders, in order.
-
-        Returns
-        -------
-        list[tuple[int, int]]
-            One (x, y) offset per rendered rules text section (i.e. per chat window).
+        Resolve the position of window N's rules box: rules section N's own {offset} if any, else the window's.
         """
 
-        offsets: list[tuple[int, int]] = []
-        for section_text in self.window_rules_texts:
-            cleaned, directives = self._extract_directives(section_text)
-            if len(cleaned.strip()) == 0 or "{skip}" in cleaned:
-                continue
-            offsets.append(self._get_directive_offset(directives))
-        return offsets
+        section = self.window_rules_texts[index] if index < len(self.window_rules_texts) else ""
+        return self._get_window_offset(index, self._extract_directives(section)[1])
+
+    def _is_mana_cost_in_first_window(self) -> bool:
+        """
+        Whether the mana cost is drawn in its default spot, the first window's title bar (where it replaces
+        the rarity symbol): it is non-blank, not "{skip}", and has no {offset} directive of its own.
+        """
+
+        text, directives = self._extract_directives(self.get_metadata(CARD_MANA_COST))
+        return len(text.strip()) > 0 and "{skip}" not in text and "offset" not in directives
+
+    def _create_mana_cost_layer(self):
+        """
+        Draw the mana cost right-aligned in the first window's title bar, positioned like the first type line.
+        An {offset} on the mana cost replaces that position, like on type lines and rules sections.
+        """
+
+        self._window_mana_cost_left = None
+        full_mana_cost = self.get_metadata(CARD_MANA_COST)
+        in_first_window = self._is_mana_cost_in_first_window()
+        offset_x, offset_y = 0, 0
+        if in_first_window:
+            offset_x, offset_y = self._get_type_line_offset(0)
+            self.metadata[CARD_MANA_COST] = self._with_offset(full_mana_cost, (offset_x, offset_y))
+
+        layer_counts = (len(self.text_layers), len(self.overlay_layers))
+        super()._create_mana_cost_layer()
+        self.metadata[CARD_MANA_COST] = full_mana_cost
+
+        if not in_first_window:
+            return
+        for layers, count in zip((self.text_layers, self.overlay_layers), layer_counts):
+            if len(layers) > count:
+                layer = layers[-1]
+                bbox = layer.image.getbbox()
+                if bbox is not None:
+                    self._window_mana_cost_left = layer.position[0] + bbox[0] - offset_x
 
     def _create_type_layer(self):
         """
-        Process each newline-separated type line into its own layer, one per chat window.
+        Process each newline-separated type line into its own layer in its own chat window's title bar.
         Per-line directives in Supertype(s), Type(s), and Subtype(s) apply only to their own line.
+        The first type line shrinks to fit left of the mana cost instead of the rarity symbol.
         """
 
         full_supertypes = self.get_metadata(CARD_SUPERTYPES)
         full_types = self.get_metadata(CARD_TYPES)
         full_subtypes = self.get_metadata(CARD_SUBTYPES)
+        full_set_symbol_x = self.SET_SYMBOL_X
 
-        for supertypes, types, subtypes in self._get_type_lines():
-            self.metadata[CARD_SUPERTYPES] = supertypes
-            self.metadata[CARD_TYPES] = types
-            self.metadata[CARD_SUBTYPES] = subtypes
+        for idx, (supertypes, types, subtypes) in enumerate(self._get_type_lines()):
+            offset = self._get_type_line_offset(idx)
+            # Strip any per-line offset and re-apply the resolved one, so the line lands in its window
+            self.metadata[CARD_SUPERTYPES] = self._strip_offset(supertypes)
+            self.metadata[CARD_TYPES] = self._with_offset(self._strip_offset(types), offset)
+            self.metadata[CARD_SUBTYPES] = self._strip_offset(subtypes)
+            if idx == 0 and self._window_mana_cost_left is not None:
+                # The type layer's right bound is min(type box end, SET_SYMBOL_X)
+                self.SET_SYMBOL_X = self._window_mana_cost_left - self.CHAT_WINDOW_TITLE_BOX_MARGIN
+            else:
+                self.SET_SYMBOL_X = full_set_symbol_x
             super()._create_type_layer()
 
+        self.SET_SYMBOL_X = full_set_symbol_x
         self.metadata[CARD_SUPERTYPES] = full_supertypes
         self.metadata[CARD_TYPES] = full_types
         self.metadata[CARD_SUBTYPES] = full_subtypes
 
+    def _strip_offset(self, text: str) -> str:
+        """
+        Remove any {offset} directive from a cell value, keeping every other directive.
+        """
+
+        cleaned, directives = self._extract_directives(text)
+        for key, value in directives.items():
+            if key != "offset":
+                cleaned += f"{{{key}:{value}}}"
+        return cleaned
+
     def _create_rarity_symbol_layer(self):
         """
-        Draw the rarity/set symbol once per type line, in line with it in that window's title bar.
-        The symbol inherits its type line's offset directive.
+        Draw the rarity/set symbol in the title bar of every chat window with a non-blank type line
+        (a "{skip}" type line counts as blank), positioned like that type line. The first window
+        has none while the mana cost is drawn there (see `_is_mana_cost_in_first_window`).
         """
 
         full_set_symbol_x = self.SET_SYMBOL_X
         full_set_symbol_y = self.SET_SYMBOL_Y
-        for offset_x, offset_y in self._get_type_line_offsets():
+        mana_cost_in_first_window = self._is_mana_cost_in_first_window()
+        for idx, type_line in enumerate(self._get_type_lines()):
+            if idx == 0 and mana_cost_in_first_window:
+                continue
+            text = "".join(self._extract_directives(cell)[0] for cell in type_line).strip()
+            if len(text) == 0 or "{skip}" in text:
+                continue
+            offset_x, offset_y = self._get_type_line_offset(idx)
             self.SET_SYMBOL_X = full_set_symbol_x + offset_x
             self.SET_SYMBOL_Y = full_set_symbol_y + offset_y
             super()._create_rarity_symbol_layer()
@@ -279,28 +377,38 @@ class Chat(RegularCard):
 
     def _create_watermark_layer(self):
         """
-        Paste the watermark once per rules text section, centered in that window's rules box.
-        The watermark inherits its section's offset directive.
+        Paste each chat window's watermark centered in that window's rules box, positioned like that
+        window's rules text section. See `_get_watermark_entries` for how the cells map to windows.
         """
 
+        full_watermark = self.get_metadata(CARD_WATERMARK)
+        full_watermark_colors = self.get_metadata(CARD_WATERMARK_COLOR)
         full_rules_box_x = self.RULES_BOX_X
         full_rules_box_y = self.RULES_BOX_Y
-        for offset_x, offset_y in self._get_rules_section_offsets():
+        for idx, (watermark, colors) in enumerate(self.window_watermark_entries):
+            offset_x, offset_y = self._get_rules_section_offset(idx)
             self.RULES_BOX_X = full_rules_box_x + offset_x
             self.RULES_BOX_Y = full_rules_box_y + offset_y
+            self.metadata[CARD_WATERMARK] = watermark
+            self.metadata[CARD_WATERMARK_COLOR] = colors
             super()._create_watermark_layer()
         self.RULES_BOX_X = full_rules_box_x
         self.RULES_BOX_Y = full_rules_box_y
+        self.metadata[CARD_WATERMARK] = full_watermark
+        self.metadata[CARD_WATERMARK_COLOR] = full_watermark_colors
 
     def _create_rules_text_layer(self):
         """
         Process MTG rules text in the rules text box, exchanging placeholders for symbols and text
-        formatting, and append it to `self.text_layers`.
+        formatting, and append it to `self.text_layers`. Each "{end}" section goes in its own window.
         """
 
         full_rules_text = self.get_metadata(CARD_RULES_TEXT)
         for idx, section_text in enumerate(self.window_rules_texts):
-            self.metadata[CARD_RULES_TEXT] = self._prefix_chat_titles(idx, section_text)
+            section_text = self._prefix_chat_titles(idx, section_text)
+            if "offset" not in self._extract_directives(section_text)[1]:
+                section_text = self._with_offset(section_text, self._get_window_offset(idx))
+            self.metadata[CARD_RULES_TEXT] = section_text
             super()._create_rules_text_layer()
         self.metadata[CARD_RULES_TEXT] = full_rules_text
 
@@ -381,12 +489,14 @@ class Chat(RegularCard):
     def _get_window_title_text(self, index: int) -> str:
         """
         Fetch the (tick-replaced, directive/control-tag stripped) title text for the given window,
-        color tags included.
+        color tags included. A title containing "{skip}" anywhere is blank.
         """
 
         raw_title = self.window_titles[index] if index < len(self.window_titles) else ""
+        if "{skip}" in raw_title:
+            return ""
         raw_title, _ = self._extract_directives(raw_title)
-        for tag in ("{skip}", "{last}", "{center}"):
+        for tag in ("{last}", "{center}"):
             raw_title = raw_title.replace(tag, "")
         return replace_ticks(raw_title.strip())
 
@@ -397,13 +507,13 @@ class Chat(RegularCard):
 
         return COLOR_TAG_PATTERN.sub(lambda match: match.group(4), self._get_window_title_text(index)).strip()
 
-    def _get_chat_title_colors(self) -> list[tuple[int, int, int]]:
+    def _get_chat_title_colors(self, index: int) -> list[tuple[int, int, int]]:
         """
-        Parse the Watermark Color(s) column into the default chat title color(s).
-        Falls back to white if nothing valid is given.
+        Parse the given window's Watermark Color(s) entry (see `_get_watermark_entries`) into
+        its default chat title color(s). Falls back to white if nothing valid is given.
         """
 
-        colors = self.get_metadata(CARD_WATERMARK_COLOR)
+        colors = self.window_watermark_entries[index][1] if index < len(self.window_watermark_entries) else ""
         parsed: list[tuple[int, int, int]] = []
         if len(colors) > 0:
             for color in colors.split("\n"):
@@ -472,7 +582,7 @@ class Chat(RegularCard):
             self._chat_title_image_cache[cache_key] = empty
             return empty
 
-        watermark_colors = self._get_chat_title_colors()
+        watermark_colors = self._get_chat_title_colors(index)
         title_width = max(self._get_ucs_chunks_length(title_text, title_font, title_fallback_fonts), 1)
         separator_width = max(
             self._get_ucs_chunks_length(self.CHAT_TITLE_SEPARATOR, title_font, title_fallback_fonts),

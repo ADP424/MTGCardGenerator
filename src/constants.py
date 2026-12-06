@@ -156,12 +156,9 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     # The One Set
     "the_one_set": (1500, 2100),
     "the_one_set/poker": (2010, 2814),
-    "the_one_set/showcase/breaking_news": (2100, 1500),
+    "the_one_set/showcase/tv_news": (2100, 1500),
     "the_one_set/showcase/chat": (2010, 2814),
     "the_one_set/showcase/transparent": (2010, 2814),
-    # Planeswalker
-    "planeswalker/double_feature": (2010, 2814),
-    "planeswalker/transform/double_feature": (2010, 2814),
     # Custom
     "custom/celid": (1500, 2100),
     # TODO: custom/circuit/white.png is a stray 2010x2814 file
@@ -208,7 +205,8 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     # TODO: showcase/ikoria/short/mask/{bottom,left,right,top}.png are stray 1500x2100 files
     "showcase/ikoria/short/mask": (2010, 2814),
     "showcase/invention": (1500, 2100),
-    "showcase/invention/mul": (2010, 2814),
+    "showcase/invention/colored": (2010, 2814),
+    "showcase/invention/power_toughness": (2010, 2814),
     "showcase/ixalan": (1500, 2100),
     "showcase/ixalan/legends": (2010, 2814),
     "showcase/japan": (1500, 2100),
@@ -244,7 +242,6 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     "showcase/textless_zendikar": (1500, 2100),
     "showcase/unhinged": (1500, 2100),
     "showcase/unstable": (1500, 2100),
-    # TODO: showcase/vault/legendary_crown/*.png are ALL 2187x2975
     "showcase/zendikar": (1500, 2100),
 }
 
@@ -295,6 +292,7 @@ GOTHAM_BOLD = "fonts/gotham/gotham_bold.ttf"
 
 GOUDY_MEDIEVAL = "fonts/goudy_medieval/goudy_medieval.ttf"
 
+MATRIX = "fonts/matrix/matrix.ttf"
 MATRIX_BOLD = "fonts/matrix/matrix_bold.ttf"
 MATRIX_BOLD_SMALL_CAPS = "fonts/matrix/matrix_bold_small_caps.ttf"
 
@@ -308,6 +306,11 @@ ARIAL_BLACK = "fonts/arial_black/arial_black.ttf"
 BARLOW = "fonts/barlow/barlow.ttf"
 BARLOW_BOLD = "fonts/barlow/barlow_bold.ttf"
 BARLOW_ITALICS = "fonts/barlow/barlow_italics.ttf"
+
+DAVISON_AMERICANA = "fonts/davison_americana/davison_americana.ttf"
+
+DECOUR_CONDENSED = "fonts/decour/decour_condensed.ttf"
+DECOUR_CONDENSED_ITALICS = "fonts/decour/decour_condensed_italics.ttf"
 
 DF_MARU_GOTHIC = "fonts/df_maru_gothic/df_maru_gothic.ttf"
 
@@ -353,7 +356,11 @@ NUD_MOTOYA_EX_APORO = "fonts/nud_motoya_ex_aporo/nud_motoya_ex_aporo.ttf"
 
 OCR_A = "fonts/ocr_a/ocr_a.ttf"
 
+OFFICINA_SERIF_BLACK = "fonts/officina/officina_serif_black.ttf"
+
 PIXEL = "fonts/pixel/pixel_regular.ttf"
+
+SALOON_GIRL = "fonts/saloon_girl/saloon_girl.ttf"
 
 TIMES_NEW_ROMAN = "fonts/times_new_roman/times_new_roman.ttf"
 
@@ -992,6 +999,79 @@ PIXEL_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/variable/x.png")
 PIXEL_Y_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/variable/y.png")
 
 PIXEL_ENERGY = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/energy.png")
+
+# Showcase Wanted Poster Mana Symbols
+WANTED_POSTER_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/white.png")
+WANTED_POSTER_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/blue.png")
+WANTED_POSTER_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/black.png")
+WANTED_POSTER_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/red.png")
+WANTED_POSTER_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/green.png")
+WANTED_POSTER_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/colorless.png")
+
+WANTED_POSTER_ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/0.png")
+WANTED_POSTER_ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/1.png")
+WANTED_POSTER_TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/2.png")
+WANTED_POSTER_THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/3.png")
+WANTED_POSTER_FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/4.png")
+WANTED_POSTER_FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/5.png")
+WANTED_POSTER_SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/6.png")
+WANTED_POSTER_SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/7.png")
+WANTED_POSTER_EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/8.png")
+WANTED_POSTER_NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/9.png")
+
+WANTED_POSTER_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/variable/x.png")
+
+# Showcase Breaking News Mana Symbols
+BREAKING_NEWS_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/white.png")
+BREAKING_NEWS_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/blue.png")
+BREAKING_NEWS_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/black.png")
+BREAKING_NEWS_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/red.png")
+BREAKING_NEWS_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/green.png")
+BREAKING_NEWS_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/colorless.png")
+
+BREAKING_NEWS_ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/0.png")
+BREAKING_NEWS_ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/1.png")
+BREAKING_NEWS_TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/2.png")
+BREAKING_NEWS_THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/3.png")
+BREAKING_NEWS_FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/4.png")
+BREAKING_NEWS_FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/5.png")
+BREAKING_NEWS_SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/6.png")
+BREAKING_NEWS_SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/7.png")
+BREAKING_NEWS_EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/8.png")
+BREAKING_NEWS_NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/9.png")
+
+BREAKING_NEWS_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/variable/x.png")
+
+BREAKING_NEWS_WHITE_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/white_blue.png")
+BREAKING_NEWS_WHITE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/white_black.png")
+BREAKING_NEWS_BLUE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/blue_black.png")
+BREAKING_NEWS_BLUE_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/blue_red.png")
+BREAKING_NEWS_BLACK_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/black_red.png")
+BREAKING_NEWS_BLACK_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/black_green.png")
+BREAKING_NEWS_RED_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/red_green.png")
+BREAKING_NEWS_RED_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/red_white.png")
+BREAKING_NEWS_GREEN_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/green_white.png")
+BREAKING_NEWS_GREEN_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/green_blue.png")
+BREAKING_NEWS_COLORLESS_WHITE_MANA = open_image(
+    f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_white.png"
+)
+BREAKING_NEWS_COLORLESS_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_blue.png")
+BREAKING_NEWS_COLORLESS_BLACK_MANA = open_image(
+    f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_black.png"
+)
+BREAKING_NEWS_COLORLESS_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_red.png")
+BREAKING_NEWS_COLORLESS_GREEN_MANA = open_image(
+    f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_green.png"
+)
+
+BREAKING_NEWS_TWO_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/white.png")
+BREAKING_NEWS_TWO_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/blue.png")
+BREAKING_NEWS_TWO_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/black.png")
+BREAKING_NEWS_TWO_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/red.png")
+BREAKING_NEWS_TWO_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/green.png")
+BREAKING_NEWS_TWO_COLORLESS_MANA = open_image(
+    f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/colorless.png"
+)
 
 
 ###########
@@ -1751,11 +1831,107 @@ PIXEL_SYMBOL_PLACEHOLDER_KEY = {
     "e": Symbol(PIXEL_ENERGY, recolorable=True, resample=PIXEL_SYMBOL_RESAMPLE),
 }
 
+# Anything missing here (hybrid, phyrexian, tap, etc.) falls back to SYMBOL_PLACEHOLDER_KEY
+WANTED_POSTER_SYMBOL_PLACEHOLDER_KEY = {
+    # Mono-Colored Mana
+    "w": Symbol(WANTED_POSTER_WHITE_MANA),
+    "u": Symbol(WANTED_POSTER_BLUE_MANA),
+    "b": Symbol(WANTED_POSTER_BLACK_MANA),
+    "r": Symbol(WANTED_POSTER_RED_MANA),
+    "g": Symbol(WANTED_POSTER_GREEN_MANA),
+    "c": Symbol(WANTED_POSTER_COLORLESS_MANA),
+    # Numbered Mana
+    "0": Symbol(WANTED_POSTER_ZERO_MANA),
+    "1": Symbol(WANTED_POSTER_ONE_MANA),
+    "2": Symbol(WANTED_POSTER_TWO_MANA),
+    "3": Symbol(WANTED_POSTER_THREE_MANA),
+    "4": Symbol(WANTED_POSTER_FOUR_MANA),
+    "5": Symbol(WANTED_POSTER_FIVE_MANA),
+    "6": Symbol(WANTED_POSTER_SIX_MANA),
+    "7": Symbol(WANTED_POSTER_SEVEN_MANA),
+    "8": Symbol(WANTED_POSTER_EIGHT_MANA),
+    "9": Symbol(WANTED_POSTER_NINE_MANA),
+    # Variable Mana
+    "x": Symbol(WANTED_POSTER_X_MANA),
+}
+
+# Anything missing here (hybrid, phyrexian, 10+, etc.) falls back to SYMBOL_PLACEHOLDER_KEY
+BREAKING_NEWS_SYMBOL_PLACEHOLDER_KEY = {
+    # Mono-Colored Mana
+    "w": Symbol(BREAKING_NEWS_WHITE_MANA),
+    "u": Symbol(BREAKING_NEWS_BLUE_MANA),
+    "b": Symbol(BREAKING_NEWS_BLACK_MANA),
+    "r": Symbol(BREAKING_NEWS_RED_MANA),
+    "g": Symbol(BREAKING_NEWS_GREEN_MANA),
+    "c": Symbol(BREAKING_NEWS_COLORLESS_MANA),
+    # Numbered Mana
+    "0": Symbol(BREAKING_NEWS_ZERO_MANA),
+    "1": Symbol(BREAKING_NEWS_ONE_MANA),
+    "2": Symbol(BREAKING_NEWS_TWO_MANA),
+    "3": Symbol(BREAKING_NEWS_THREE_MANA),
+    "4": Symbol(BREAKING_NEWS_FOUR_MANA),
+    "5": Symbol(BREAKING_NEWS_FIVE_MANA),
+    "6": Symbol(BREAKING_NEWS_SIX_MANA),
+    "7": Symbol(BREAKING_NEWS_SEVEN_MANA),
+    "8": Symbol(BREAKING_NEWS_EIGHT_MANA),
+    "9": Symbol(BREAKING_NEWS_NINE_MANA),
+    # Variable Mana
+    "x": Symbol(BREAKING_NEWS_X_MANA),
+    # Standard Hybrid Mana
+    "w/u": Symbol(BREAKING_NEWS_WHITE_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/w": Symbol(BREAKING_NEWS_WHITE_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "w/b": Symbol(BREAKING_NEWS_WHITE_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/w": Symbol(BREAKING_NEWS_WHITE_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/b": Symbol(BREAKING_NEWS_BLUE_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/u": Symbol(BREAKING_NEWS_BLUE_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/r": Symbol(BREAKING_NEWS_BLUE_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/u": Symbol(BREAKING_NEWS_BLUE_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/r": Symbol(BREAKING_NEWS_BLACK_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/b": Symbol(BREAKING_NEWS_BLACK_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/g": Symbol(BREAKING_NEWS_BLACK_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/b": Symbol(BREAKING_NEWS_BLACK_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/g": Symbol(BREAKING_NEWS_RED_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/r": Symbol(BREAKING_NEWS_RED_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/w": Symbol(BREAKING_NEWS_RED_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "w/r": Symbol(BREAKING_NEWS_RED_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/w": Symbol(BREAKING_NEWS_GREEN_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "w/g": Symbol(BREAKING_NEWS_GREEN_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/u": Symbol(BREAKING_NEWS_GREEN_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/g": Symbol(BREAKING_NEWS_GREEN_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/w": Symbol(BREAKING_NEWS_COLORLESS_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "w/c": Symbol(BREAKING_NEWS_COLORLESS_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/u": Symbol(BREAKING_NEWS_COLORLESS_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/c": Symbol(BREAKING_NEWS_COLORLESS_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/b": Symbol(BREAKING_NEWS_COLORLESS_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/c": Symbol(BREAKING_NEWS_COLORLESS_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/r": Symbol(BREAKING_NEWS_COLORLESS_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/c": Symbol(BREAKING_NEWS_COLORLESS_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/g": Symbol(BREAKING_NEWS_COLORLESS_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/c": Symbol(BREAKING_NEWS_COLORLESS_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    # Hybrid Generic Mana
+    "2/w": Symbol(BREAKING_NEWS_TWO_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "w/2": Symbol(BREAKING_NEWS_TWO_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "2/u": Symbol(BREAKING_NEWS_TWO_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/2": Symbol(BREAKING_NEWS_TWO_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "2/b": Symbol(BREAKING_NEWS_TWO_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/2": Symbol(BREAKING_NEWS_TWO_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "2/r": Symbol(BREAKING_NEWS_TWO_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/2": Symbol(BREAKING_NEWS_TWO_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "2/g": Symbol(BREAKING_NEWS_TWO_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/2": Symbol(BREAKING_NEWS_TWO_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "2/c": Symbol(BREAKING_NEWS_TWO_COLORLESS_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/2": Symbol(BREAKING_NEWS_TWO_COLORLESS_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+}
+
 # Planeswalker Abilities
 PLANESWALKER_ABILITY_BODY_EVEN = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/body/even.png"))
 PLANESWALKER_ABILITY_BODY_ODD = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/body/odd.png"))
 PLANESWALKER_ABILITY_TOP_EVEN = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/top/even.png"))
 PLANESWALKER_ABILITY_TOP_ODD = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/top/odd.png"))
+PLANESWALKER_ABILITY_BODY_SOLID_EVEN = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/body/solid/even.png"))
+PLANESWALKER_ABILITY_BODY_SOLID_ODD = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/body/solid/odd.png"))
+PLANESWALKER_ABILITY_TOP_SOLID_EVEN = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/top/solid/even.png"))
+PLANESWALKER_ABILITY_TOP_SOLID_ODD = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/top/solid/odd.png"))
 
 # Planeswalker Ability Cost Borders
 PLANESWALKER_ABILITY_COST_BORDER_POSITIVE = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/cost/positive.png"))

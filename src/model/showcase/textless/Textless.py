@@ -57,7 +57,7 @@ class Textless(RegularCard):
         self.TITLE_TEXT_DROP_SHADOW_RELATIVE_OFFSET = (0.03, 0.03)
 
         # Type Box
-        self.TYPE_BOX_Y += 2302
+        self.TYPE_BOX_Y += 711
 
         # Type Text
         self.TYPE_FONT_COLOR = (255, 255, 255)

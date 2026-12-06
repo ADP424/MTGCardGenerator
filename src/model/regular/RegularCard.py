@@ -238,6 +238,9 @@ class RegularCard:
         self.LEGAL_FONT = MPLANTIN
         self.FOOTER_FONT_SIZE = 47
         self.FOOTER_FONT_OUTLINE_SIZE = 4
+        self.FOOTER_FONT_COLOR = (255, 255, 255)
+        self.FOOTER_FONT_OUTLINE_COLOR = (0, 0, 0)
+        self.FOOTER_ARTIST_BRUSH = ARTIST_BRUSH
         self.FOOTER_LINE_HEIGHT_TO_GAP_RATIO = 2
         self.FOOTER_TAB_LENGTH = 34
         self.FOOTER_ARTIST_GAP_LENGTH = 7
@@ -500,6 +503,44 @@ class RegularCard:
             return (0, 0)
         return (int(match.group(1)), int(match.group(2)))
 
+    def _get_watermark_entries(self, count: int) -> list[tuple[str, str]]:
+        """
+        Split the Watermark and Watermark Color(s) cells into one (watermark, colors) entry per
+        watermark slot, for layouts with more than one watermark (split halves, room doors, chat windows).
+
+        Both cells are split on "{end}". Watermark Color(s) can't be split on newlines because two lines
+        already mean a two-color split, so Watermark also takes "{end}" for consistency, though it falls
+        back to one entry per line when it has no "{end}". A cell with a single entry applies to every slot.
+        A cell with several entries is index-aligned: entry N belongs to slot N, and missing trailing
+        entries are blank. "{skip}" leaves its slot blank, e.g. "duck{end}{skip}" only marks the first slot.
+
+        Parameters
+        ----------
+        count: int
+            The number of watermark slots on the card.
+
+        Returns
+        -------
+        list[tuple[str, str]]
+            `count` (watermark, colors) tuples, each ready to be set as the cell value for one slot.
+        """
+
+        def split_entries(cell: str, allow_newlines: bool) -> list[str]:
+            if "{end}" in cell:
+                entries = cell.split("{end}")
+            elif allow_newlines:
+                entries = cell.split("\n")
+            else:
+                entries = [cell]
+            entries = [entry.strip() for entry in entries]
+            if len(entries) == 1:
+                return entries * count
+            return [entries[idx] if idx < len(entries) else "" for idx in range(count)]
+
+        watermarks = split_entries(self.get_metadata(CARD_WATERMARK), allow_newlines=True)
+        colors = split_entries(self.get_metadata(CARD_WATERMARK_COLOR), allow_newlines=False)
+        return list(zip(watermarks, colors))
+
     def _create_art_layer(self, log_errors: bool = True):
         """
         Create the art layer of the card from the art folder.
@@ -616,13 +657,13 @@ class RegularCard:
 
         colors = self.get_metadata(CARD_WATERMARK_COLOR)
         watermark_color = []
-        if len(colors) > 0:
+        if len(colors) > 0 and "{skip}" not in colors:
             for color in colors.split("\n"):
                 color = WATERMARK_COLORS.get(color.lower().strip())
                 if color is not None:
                     watermark_color.append(color)
 
-        if not watermark_color or "{skip}" in watermark_color:
+        if not watermark_color:
             watermark_color = (0, 0, 0)
 
         watermark_height = int(self.WATERMARK_HEIGHT_TO_RULES_TEXT_HEIGHT_SCALE * self.RULES_BOX_HEIGHT)
@@ -1116,9 +1157,9 @@ class RegularCard:
             footer_fallback_fonts,
             primary_font_path=self.FOOTER_FONT,
             font_size=self.FOOTER_FONT_SIZE,
-            fill="white",
+            fill=self.FOOTER_FONT_COLOR,
             stroke_width=self.FOOTER_FONT_OUTLINE_SIZE,
-            stroke_fill="black",
+            stroke_fill=self.FOOTER_FONT_OUTLINE_COLOR,
         )
 
         # Render the spellbook name (if this is part of a spellbook)
@@ -1144,9 +1185,9 @@ class RegularCard:
                 footer_fallback_fonts,
                 primary_font_path=self.FOOTER_FONT,
                 font_size=self.FOOTER_FONT_SIZE,
-                fill="white",
+                fill=self.FOOTER_FONT_COLOR,
                 stroke_width=self.FOOTER_FONT_OUTLINE_SIZE,
-                stroke_fill="black",
+                stroke_fill=self.FOOTER_FONT_OUTLINE_COLOR,
             )
 
         top_left_bounding_box = footer_font.getbbox(collector_number_text)
@@ -1164,9 +1205,9 @@ class RegularCard:
             footer_fallback_fonts,
             primary_font_path=self.FOOTER_FONT,
             font_size=self.FOOTER_FONT_SIZE,
-            fill="white",
+            fill=self.FOOTER_FONT_COLOR,
             stroke_width=self.FOOTER_FONT_OUTLINE_SIZE,
-            stroke_fill="black",
+            stroke_fill=self.FOOTER_FONT_OUTLINE_COLOR,
         )
 
         rarity_artist_x = (
@@ -1193,16 +1234,20 @@ class RegularCard:
             footer_fallback_fonts,
             primary_font_path=self.FOOTER_FONT,
             font_size=self.FOOTER_FONT_SIZE,
-            fill="white",
+            fill=self.FOOTER_FONT_COLOR,
             stroke_width=self.FOOTER_FONT_OUTLINE_SIZE,
-            stroke_fill="black",
+            stroke_fill=self.FOOTER_FONT_OUTLINE_COLOR,
         )
 
-        scale = self.FOOTER_FONT_SIZE / ARTIST_BRUSH.image.height
-        artist_brush_width = int(ARTIST_BRUSH.image.width * scale)
-        artist_brush_height = int(ARTIST_BRUSH.image.height * scale)
-        artist_brush_image = ARTIST_BRUSH.get_formatted_image(
-            artist_brush_width, artist_brush_height, self.FOOTER_FONT_OUTLINE_SIZE
+        scale = self.FOOTER_FONT_SIZE / self.FOOTER_ARTIST_BRUSH.image.height
+        artist_brush_width = int(self.FOOTER_ARTIST_BRUSH.image.width * scale)
+        artist_brush_height = int(self.FOOTER_ARTIST_BRUSH.image.height * scale)
+        artist_brush_image = self.FOOTER_ARTIST_BRUSH.get_formatted_image(
+            artist_brush_width,
+            artist_brush_height,
+            self.FOOTER_FONT_OUTLINE_SIZE,
+            outline_color=self.FOOTER_FONT_OUTLINE_COLOR,
+            tint_color=self.FOOTER_FONT_COLOR,
         )
 
         if len(artist) > 0:
@@ -1222,9 +1267,9 @@ class RegularCard:
             primary_font_path=self.ARTIST_FONT,
             font_size=self.FOOTER_FONT_SIZE,
             anchor="lt",
-            fill="white",
+            fill=self.FOOTER_FONT_COLOR,
             stroke_width=self.FOOTER_FONT_OUTLINE_SIZE,
-            stroke_fill="black",
+            stroke_fill=self.FOOTER_FONT_OUTLINE_COLOR,
         )
 
         creation_date_width = (
@@ -1238,9 +1283,9 @@ class RegularCard:
             legal_fallback_fonts,
             primary_font_path=self.LEGAL_FONT,
             font_size=self.FOOTER_FONT_SIZE,
-            fill="white",
+            fill=self.FOOTER_FONT_COLOR,
             stroke_width=self.FOOTER_FONT_OUTLINE_SIZE,
-            stroke_fill="black",
+            stroke_fill=self.FOOTER_FONT_OUTLINE_COLOR,
         )
 
         if self.FOOTER_ROTATION == 90:

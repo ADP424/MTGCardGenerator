@@ -111,6 +111,12 @@ class Planeswalker(RegularCard):
         self.ABILITY_COST_FONT_SIZE = 80
         self.ABILITY_COST_FONT_COLOR = (255, 255, 255)
 
+        # Planeswalker Ability Backgrounds
+        self.ABILITY_BODY_EVEN = PLANESWALKER_ABILITY_BODY_EVEN
+        self.ABILITY_BODY_ODD = PLANESWALKER_ABILITY_BODY_ODD
+        self.ABILITY_TOP_EVEN = PLANESWALKER_ABILITY_TOP_EVEN
+        self.ABILITY_TOP_ODD = PLANESWALKER_ABILITY_TOP_ODD
+
         # Power & Toughness Text
         self.POWER_TOUGHNESS_X = 1609
         self.POWER_TOUGHNESS_Y = 2476
@@ -258,23 +264,17 @@ class Planeswalker(RegularCard):
 
             if idx == 0:
                 ability_background_top = None
-                ability_background_body = PLANESWALKER_ABILITY_BODY_EVEN.get_formatted_image(
-                    self.RULES_BOX_WIDTH, body_height
-                )
+                ability_background_body = self.ABILITY_BODY_EVEN.get_formatted_image(self.RULES_BOX_WIDTH, body_height)
             elif idx % 2 == 0:
-                ability_background_top = PLANESWALKER_ABILITY_TOP_EVEN.get_formatted_image(
+                ability_background_top = self.ABILITY_TOP_EVEN.get_formatted_image(
                     self.RULES_BOX_WIDTH, self.ABILITY_TEXT_MARGIN
                 )
-                ability_background_body = PLANESWALKER_ABILITY_BODY_EVEN.get_formatted_image(
-                    self.RULES_BOX_WIDTH, body_height
-                )
+                ability_background_body = self.ABILITY_BODY_EVEN.get_formatted_image(self.RULES_BOX_WIDTH, body_height)
             else:
-                ability_background_top = PLANESWALKER_ABILITY_TOP_ODD.get_formatted_image(
+                ability_background_top = self.ABILITY_TOP_ODD.get_formatted_image(
                     self.RULES_BOX_WIDTH, self.ABILITY_TEXT_MARGIN
                 )
-                ability_background_body = PLANESWALKER_ABILITY_BODY_ODD.get_formatted_image(
-                    self.RULES_BOX_WIDTH, body_height
-                )
+                ability_background_body = self.ABILITY_BODY_ODD.get_formatted_image(self.RULES_BOX_WIDTH, body_height)
 
             ability_background = paste_image(
                 ability_background_top,
