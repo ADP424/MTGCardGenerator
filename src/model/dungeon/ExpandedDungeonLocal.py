@@ -72,6 +72,16 @@ class ExpandedDungeonLocal(ExpandedDungeon):
     def _is_bottom_row(self) -> bool:
         return self.row_band == "bottom"
 
+    def _is_outer_edge(self, edge: str) -> bool:
+        """
+        Only the card edges that carry the dungeon's outer wall (per this card's grid position) are
+        the outside of the dungeon. The rest lead on to a neighbouring card.
+        """
+
+        if edge in ("top", "bottom"):
+            return self.row_band in ("closed", edge)
+        return self.column_position in ("closed", edge)
+
     def _qualified_door_target(self, card_key: str, room_id: str, direction: str | None) -> str:
         """
         Keep a qualified target's card key in the identifier, and remember the pieces so

@@ -204,9 +204,44 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 
 ### Dungeon layouts
 
-Each `{end}` section of Rules Text is a room: its first line is the room name, the rest is its body. Rooms fill rows left to right; start a new row with `{row}`. Rooms directly above/below each other are connected by doorways automatically. Other per-room directives, written anywhere in the section: `{span=1.5}` relative width, `{rowspan=2}`, `{height=1.2}` row height multiplier, `{id=name}` extra target names, `{to=Room Name, 3}` explicit doorways (replaces the automatic ones; `{to=none}` for none), `{nameless}`, `{noarrow}`.
+Each `{end}` section of Rules Text is a room: its first line is the room name, the rest is its body. Rooms fill rows left to right; start a new row with `{row}`. Rooms directly above/below each other are connected by doorways automatically. Other per-room directives, written anywhere in the section: `{span=1.5}` relative width, `{rowspan=2}`, `{height=1.2}` row height multiplier, `{id=name}` extra target names, `{to=Room Name, 3}` explicit doorways (replaces the automatic ones; `{to=none}` for none), `{nameless}`, `{noarrow}`, `{entrance}` / `{exit}` (an arrowless doorway through the outer wall to outside the dungeon: `{entrance}` defaults to the top edge, `{exit}` to the bottom; give another edge with e.g. `{exit=left}`; the room must touch that edge, and on an `Expanded Dungeon Local` card only the edges that carry the outer wall count).
 
 `Expanded Dungeon Local` spreads a dungeon over several cards, each laid out on its own; the card's grid position goes in Frame Layout (e.g. `Expanded Dungeon Top Title Left`) and cross-card doorways are written `{to=Other Card: room: right}`. `Expanded Dungeon Global` lays the whole dungeon out on one primary card (e.g. `Expanded Dungeon Global 2x3`) and crops it per card; part cards carry `{dungeon=Primary Card}` and `{cell=row,column}` in their Rules Text.
+
+For example, a dungeon spread over a 2×2 block of cards takes four rows, one per physical card:
+
+| Title | Frame Layout | Rules Text |
+|---|---|---|
+| `Tomb of Echoes` | `Expanded Dungeon Global 2x2` | All the rooms (below) |
+| `Tomb of Echoes II` | `Expanded Dungeon Global` | `{dungeon=Tomb of Echoes}{cell=1,2}` |
+| `Tomb of Echoes III` | `Expanded Dungeon Global` | `{dungeon=Tomb of Echoes}{cell=2,1}` |
+| `Tomb of Echoes IV` | `Expanded Dungeon Global` | `{dungeon=Tomb of Echoes}{cell=2,2}` |
+
+The primary's Rules Text describes the whole dungeon as if it were one huge card. The app places the rooms and cuts the result into four faces:
+
+```
+Gate {entrance}
+Scry 1.
+{end}
+Ossuary {span=1.5}
+Create a 1/1 black Skeleton creature token.
+{end}
+Crypt {row}
+You gain 2 life.
+{end}
+Echoing Hall {row} {span=2}
+Draw a card.
+{end}
+Sanctum {row} {exit}
+Each opponent loses 3 life.
+```
+
+- The primary card covers cell `1,1` (top left) unless it has its own `{cell=…}`.
+- Cells are 1-based `row,column`. Each part must claim a different cell. A cell with no card claiming it is logged and not rendered.
+- `{dungeon=…}` is the primary's card key: its Title, plus ` - Descriptor` if it has one.
+- Parts don't have rules text of their own (anything else in that cell is ignored with a warning), and any wall textures in their Frame(s) are ignored too. Everything else on a part, such as its title, art, frames, and collector info, belongs to that card.
+- Only top-row cards get a title by default. Add `title` or `titleless` to a card's Frame Layout to override it.
+- Room doorways that would straddle a seam between two cards are moved off the seam automatically.
 
 The full grammar is `_get_dungeon_placeholder_regex` in `src/model/dungeon/Dungeon.py`, with the expanded additions in `ExpandedDungeon.py` / `ExpandedDungeonGlobal.py`.
 

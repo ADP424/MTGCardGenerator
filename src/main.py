@@ -818,10 +818,10 @@ def process_spreadsheets(
             continue
         filtered_cards[key] = metadata
 
-    # Give each card a class depending on its frame layout (and sort out its frame layout)
+    # Give each card a class depending on its frame layout (and sort out its frame layout). Alternates
+    # already had their blank columns (Frame Layout included) filled from their originals above, so
+    # this one pass gives them their final class too.
     for metadata in filtered_cards.values():
-        frame_layout = metadata.get(CARD_FRAME_LAYOUT, "").lower()
-
         metadata[CARD_FRAME_LAYOUT_EXTRAS] = []
         card_frame_layout = metadata.get(CARD_FRAME_LAYOUT, "").lower()
         for extra_pattern in FRAME_LAYOUT_EXTRAS_LIST:
@@ -851,51 +851,6 @@ def process_spreadsheets(
             card_sets[card_set].values(),
             key=lambda card: tuple(sort[1](card.get_metadata(sort[0])) for sort in sort_by),
         )
-
-    # Give each alternate card a subclass based on their frame layout (now that they have one)
-    for card_set in card_sets:
-        sorted_cards = get_sorted_cards(card_set)
-
-        for card in sorted_cards:
-            card_title = card.get_metadata(CARD_TITLE)
-            card_additional_titles = card.get_metadata(CARD_ADDITIONAL_TITLES)
-            card_descriptor = card.get_metadata(CARD_DESCRIPTOR)
-            card_key = get_card_key(card_title, card_additional_titles, card_descriptor)
-            card_original_title = card.get_metadata(CARD_ORIGINAL)
-
-            # skip if this isn't an alternate
-            if len(card_descriptor) == 0 and len(card_original_title) == 0:
-                continue
-
-            # Cards with multiple sets were expanded into per-set clones keyed with a set suffix
-            # (see the `raw_cards = expanded_cards` step above), so raw-data lookups here must
-            # account for that suffix to correctly tell "filtered out of this render" apart from
-            # "genuinely missing from the spreadsheet".
-            card_all_sets = card.get_metadata(CARD_ALL_SETS) or [card_set]
-            multi_set = len(card_all_sets) > 1
-
-            def original_exists_in_raw_data(original_title: str, original_descriptor: str = "") -> bool:
-                if multi_set:
-                    return get_card_key(original_title, "", original_descriptor, card_set) in raw_cards
-                return get_card_key(original_title, "", original_descriptor) in raw_cards
-
-            original_card = None
-            if len(card_original_title) > 0:
-                original_card = card_sets[card_set].get(card_original_title)
-                if original_card is None and not original_exists_in_raw_data(card_original_title):
-                    log(f"Could not find '{card_original_title}' as an original card of an alternate.")
-
-            plain_key = get_card_key(card_title, card_additional_titles)
-            if original_card is None and len(card_descriptor) > 0:
-                original_card = card_sets[card_set].get(plain_key)
-
-            if original_card is not None:
-                frame_layout = card.get_metadata(CARD_FRAME_LAYOUT).lower()
-                subclass = layout_to_subclass.get(frame_layout, RegularCard)
-                if subclass is not RegularCard:
-                    card_sets[card_set][card_key] = subclass(metadata=card.metadata)
-            elif len(card_original_title) == 0 and not original_exists_in_raw_data(card_title):
-                log(f"Could not find '{card_title}' as an original card of an alternate.")
 
     for card_set in card_sets:
         sorted_cards = get_sorted_cards(card_set)

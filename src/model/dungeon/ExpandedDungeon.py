@@ -37,9 +37,12 @@ class ExpandedDungeon(Dungeon):
 
     CARD_FACE_WIDTH = 2010
     CARD_FACE_HEIGHT = 2814
-    EXPANDED_TILE_SIZE = 100
-    FLOOR_INSET_X = 2 * EXPANDED_TILE_SIZE  # 2 tiles, outermost card columns only
-    FLOOR_INSET_Y = 4 * EXPANDED_TILE_SIZE  # 4 tiles, title (top) and footer (bottom) card rows only
+    # The wall art was drawn on a 75px grid on a 1500x2100 card, scaled up by 2010 / 1500 = 1.34, so a
+    # tile is 100.5px: exactly 20 x 28 tiles per card face. Rounding it to 100 left the room walls short
+    # of the outer wall on the bottom and right (by more the more cards the dungeon spans).
+    EXPANDED_TILE_SIZE = 75 * 1.34
+    FLOOR_INSET_X = 201  # 2 tiles, outermost card columns only
+    FLOOR_INSET_Y = 402  # 4 tiles, title (top) and footer (bottom) card rows only
 
     def __init__(
         self,
@@ -190,7 +193,7 @@ class ExpandedDungeon(Dungeon):
 
     def _init_grid_constants(self):
         """
-        Override `Dungeon`'s tile grid with the expanded 75px grid over this dungeon's floor
+        Override `Dungeon`'s tile grid with the expanded 100.5px grid over this dungeon's floor
         rectangle (see `_floor_bounds`).
         """
 
@@ -198,8 +201,8 @@ class ExpandedDungeon(Dungeon):
         left, top, right, bottom = self._floor_bounds()
         self.GRID_ORIGIN_X = left
         self.GRID_ORIGIN_Y = top
-        self.GRID_COLUMNS = (right - left) // self.TILE_SIZE
-        self.GRID_ROWS = (bottom - top) // self.TILE_SIZE
+        self.GRID_COLUMNS = round((right - left) / self.TILE_SIZE)
+        self.GRID_ROWS = round((bottom - top) / self.TILE_SIZE)
 
     def _init_wall_constants(self):
         """

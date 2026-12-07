@@ -18,6 +18,11 @@ CARD_GRID_SIZE_REGEX = re.compile(r"(\d+)\s*[x×]\s*(\d+)", re.IGNORECASE)
 # The value of a {cell=row,column} directive
 CELL_REGEX = re.compile(r"^\s*(\d+)\s*[,x]\s*(\d+)\s*$", re.IGNORECASE)
 
+# Metadata key holding the Rules Text as written, before __init__ strips the global directives out of it
+# (or replaces it with "{skip}" on a part). main.py re-instantiates alternates (rows with a Descriptor) from
+# their metadata, and the second instance needs the directives back.
+RAW_RULES_TEXT_KEY = "Global Dungeon Raw Rules Text"
+
 
 class ExpandedDungeonGlobal(ExpandedDungeon):
     """
@@ -57,7 +62,8 @@ class ExpandedDungeonGlobal(ExpandedDungeon):
                 elif word.lower() in ("titleless", "no-title", "notitle", "untitled"):
                     self.has_title = False
 
-        text = metadata.get(CARD_RULES_TEXT, "") or ""
+        text = metadata.get(RAW_RULES_TEXT_KEY) or metadata.get(CARD_RULES_TEXT, "") or ""
+        metadata[RAW_RULES_TEXT_KEY] = text
         directives: dict[str, str] = {}
 
         def capture(match: re.Match) -> str:
@@ -316,7 +322,7 @@ class ExpandedDungeonGlobal(ExpandedDungeon):
         """
 
         return [
-            (column * self.CARD_FACE_WIDTH - self.GRID_ORIGIN_X) // self.TILE_SIZE
+            round((column * self.CARD_FACE_WIDTH - self.GRID_ORIGIN_X) / self.TILE_SIZE)
             for column in range(1, self.card_grid_columns)
         ]
 
@@ -326,7 +332,7 @@ class ExpandedDungeonGlobal(ExpandedDungeon):
         """
 
         return [
-            (row * self.CARD_FACE_HEIGHT - self.GRID_ORIGIN_Y) // self.TILE_SIZE
+            round((row * self.CARD_FACE_HEIGHT - self.GRID_ORIGIN_Y) / self.TILE_SIZE)
             for row in range(1, self.card_grid_rows)
         ]
 

@@ -1,3 +1,4 @@
+import math
 import re
 
 from PIL import Image, ImageChops, ImageDraw
@@ -26,6 +27,16 @@ from utils import (
     subtract_intervals,
     union_alpha_channel,
 )
+
+# Accepted values for `{entrance=...}` / `{exit=...}`, mapped to the dungeon edge they name
+OUTER_DOOR_EDGE_ALIASES = {
+    "top": "top",
+    "up": "top",
+    "bottom": "bottom",
+    "down": "bottom",
+    "left": "left",
+    "right": "right",
+}
 
 
 class Dungeon(RegularCard):
@@ -96,6 +107,10 @@ class Dungeon(RegularCard):
         arrows : bool, default: True
             Whether this room's doorways get direction arrows.
 
+        outer_doors : list[str], optional
+            The dungeon edges (`"top"`, `"bottom"`, `"left"`, `"right"`) this room has an entrance
+            or exit doorway on, opening through the outer wall to outside the dungeon.
+
         row : int, default: 0
             0-based index of the row the room starts in.
 
@@ -165,6 +180,7 @@ class Dungeon(RegularCard):
             self.starts_row = False
             self.door_targets: list[str] | None = None
             self.arrows = True
+            self.outer_doors: list[str] = []
             self.row = 0
             self.min_columns = 0
             self.tile_x0 = 0
@@ -238,6 +254,11 @@ class Dungeon(RegularCard):
             `"bottom"` (the card below it); for a vertical doorway, `"left"` (the card left of the
             seam) or `"right"` (the card right of it); `None` for an ordinary same-card doorway
             that shows the whole piece.
+
+        outer_edge : str | None, default: None
+            For an entrance/exit doorway through the dungeon's outer wall, which edge of the
+            dungeon it's on (`"top"`, `"bottom"`, `"left"`, or `"right"`). `None` for a doorway
+            between two rooms.
         """
 
         def __init__(
@@ -250,6 +271,7 @@ class Dungeon(RegularCard):
             tile_y1: int = 0,
             arrow_direction: str = "down",
             split_half: str | None = None,
+            outer_edge: str | None = None,
         ):
             self.axis = axis
             self.tile_x0 = tile_x0
@@ -259,6 +281,7 @@ class Dungeon(RegularCard):
             self.show_arrow = show_arrow
             self.arrow_direction = arrow_direction
             self.split_half = split_half
+            self.outer_edge = outer_edge
 
     def __init__(
         self,
@@ -310,6 +333,7 @@ class Dungeon(RegularCard):
         self.ROOM_CONTENT_INSET_X = 43
         self.ROOM_CONTENT_INSET_Y = 43
         self.ROOM_TEXT_CENTERED = True
+        self.RULES_TEXT_DIVIDER = None  # no dividing line before {flavor}/{divider} blocks in a room
         self.ROOM_TEXT_MAX_FONT_SIZE = 70
         self.ROOM_TEXT_MIN_FONT_SIZE = 11
         self.ROOM_TEXT_UNIFORM_FONT_SIZE = True  # use one size for every room, like the real cards
@@ -332,8 +356,8 @@ class Dungeon(RegularCard):
         # Rules Box
         self.RULES_BOX_X = self.GRID_ORIGIN_X
         self.RULES_BOX_Y = self.GRID_ORIGIN_Y
-        self.RULES_BOX_WIDTH = self.GRID_COLUMNS * self.TILE_SIZE
-        self.RULES_BOX_HEIGHT = self.GRID_ROWS * self.TILE_SIZE
+        self.RULES_BOX_WIDTH = self._grid_x(self.GRID_COLUMNS) - self.GRID_ORIGIN_X
+        self.RULES_BOX_HEIGHT = self._grid_y(self.GRID_ROWS) - self.GRID_ORIGIN_Y
         self.WATERMARK_HEIGHT_TO_RULES_TEXT_HEIGHT_SCALE = 0.35
 
         # Walls, doorways, and arrows
@@ -424,6 +448,13 @@ class Dungeon(RegularCard):
                     room.arrows = False
                 elif key == "arrow":
                     room.arrows = True
+                elif key in ("entrance", "exit"):
+                    default = "top" if key == "entrance" else "bottom"
+                    edge = OUTER_DOOR_EDGE_ALIASES.get(value.strip().lower() or default)
+                    if edge is None:
+                        log(f"Can't parse '{value}' as a dungeon edge for {{{key}}}. Use top, bottom, left, or right.")
+                    elif edge not in room.outer_doors:
+                        room.outer_doors.append(edge)
             return nameless
 
         text = self.get_metadata(CARD_RULES_TEXT)
@@ -436,7 +467,12 @@ class Dungeon(RegularCard):
                 def capture(match: re.Match) -> str:
                     directives.append(
                         (
-                            match.group(1).lower().replace("-", "").replace("arrows", "arrow"),
+                            match.group(1)
+                            .lower()
+                            .replace("-", "")
+                            .replace("arrows", "arrow")
+                            .replace("entrances", "entrance")
+                            .replace("exits", "exit"),
                             (match.group(2) or "").strip(),
                         )
                     )
@@ -493,6 +529,9 @@ class Dungeon(RegularCard):
             for upper, lower, _, _ in self._horizontal_door_pairs():
                 bottom_doors[upper.index] += 1
                 top_doors[lower.index] += 1
+            for room in self.rooms:
+                top_doors[room.index] += room.outer_doors.count("top")
+                bottom_doors[room.index] += room.outer_doors.count("bottom")
 
             for room in self.rooms:
                 capacity = max(bottom_doors[room.index], top_doors[room.index]) * self.DOOR_MIN_SHARED_COLUMNS
@@ -504,6 +543,9 @@ class Dungeon(RegularCard):
                 overlap_start = max(room.row, other.row)
                 overlap_end = min(room.row + room.rowspan, other.row + other.rowspan)
                 self._vertical_door_pair_rows.append((overlap_start, overlap_end))
+            for room in self.rooms:
+                if "left" in room.outer_doors or "right" in room.outer_doors:
+                    self._vertical_door_pair_rows.append((room.row, room.row + room.rowspan))
 
             # Widths come before heights so a wider room wraps its text into fewer lines
             self._compute_room_widths()
@@ -692,8 +734,124 @@ class Dungeon(RegularCard):
                 )
             )
 
+        # Put an entrance/exit doorway through the outer wall for every room's {entrance}/{exit}
+        self._build_outer_doors()
+
         # Tell each room which pixel ranges of its walls the doorways clear away
         self._assign_door_gaps()
+
+    def _build_outer_doors(self):
+        """
+        Add a `Dungeon.Door` (with no arrow) through the outer wall for each of every room's
+        `outer_doors` (`{entrance}`/`{exit}`), centered on the room's side along that edge of the
+        dungeon. The room has to actually touch that edge.
+        """
+
+        for room in self.rooms:
+            for edge in room.outer_doors:
+                if not self._is_outer_edge(edge):
+                    log(
+                        f"'{room.label}' has an entrance/exit on its {edge} edge, but that edge of this card "
+                        "isn't the outside of the dungeon."
+                    )
+                    continue
+
+                touches = {
+                    "top": room.tile_y0 == 0,
+                    "bottom": room.tile_y1 == self.GRID_ROWS,
+                    "left": room.tile_x0 == 0,
+                    "right": room.tile_x1 == self.GRID_COLUMNS,
+                }[edge]
+                if not touches:
+                    log(
+                        f"'{room.label}' has an entrance/exit on the dungeon's {edge} edge, but the room "
+                        f"doesn't touch that edge."
+                    )
+                    continue
+
+                horizontal = edge in ("top", "bottom")
+                if horizontal:
+                    start, end = room.tile_x0, room.tile_x1
+                    opening, minimum = self.DOOR_OPENING_COLUMNS, self.DOOR_MIN_SHARED_COLUMNS
+                else:
+                    start, end = room.tile_y0, room.tile_y1
+                    opening, minimum = self.DOOR_OPENING_ROWS, self.DOOR_MIN_SHARED_ROWS
+                if end - start < minimum:
+                    log(
+                        f"'{room.label}' is only {end - start} tile(s) along its {edge} edge, but an "
+                        f"entrance/exit needs {minimum}."
+                    )
+                    continue
+
+                tile_start = start + (end - start - opening) // 2
+                tile_start = self._adjust_door_opening(
+                    tile_start, start, end, axis="horizontal" if horizontal else "vertical"
+                )
+                if horizontal:
+                    door = Dungeon.Door(
+                        tile_start,
+                        tile_start + opening,
+                        room.tile_y0 if edge == "top" else room.tile_y1,
+                        False,
+                        axis="horizontal",
+                        outer_edge=edge,
+                    )
+                else:
+                    door = Dungeon.Door(
+                        room.tile_x0 if edge == "left" else room.tile_x1,
+                        0,
+                        tile_start,
+                        False,
+                        axis="vertical",
+                        tile_y1=tile_start + opening,
+                        outer_edge=edge,
+                    )
+                self.doors.append(door)
+
+    def _is_outer_edge(self, edge: str) -> bool:
+        """
+        Return whether the given edge of this card's tile grid is the outside of the dungeon (and so
+        can hold an entrance/exit). Always true for a plain Dungeon, which is all on one card.
+
+        Parameters
+        ----------
+        edge : str
+            `"top"`, `"bottom"`, `"left"`, or `"right"`.
+        """
+
+        return True
+
+    def _clear_outer_doorways(self, shape: Image.Image, effect: Image.Image):
+        """
+        Cut the outer wall (and its effect) away outside of each entrance/exit doorway's opening,
+        so the doorway opens to the outside of the dungeon. Run right after the outer wall is
+        stamped, before the room walls and doorway pieces go on top.
+
+        Parameters
+        ----------
+        shape : Image
+            The "L" silhouette `_create_wall_layers` is building, modified in place.
+
+        effect : Image
+            The RGBA effect image `_create_wall_layers` is building, modified in place.
+        """
+
+        depth = self.DOORWAY_PIECE_HEIGHT // 2
+        shape_draw = ImageDraw.Draw(shape)
+        effect_draw = ImageDraw.Draw(effect)
+        for door in self.doors:
+            if door.outer_edge is None:
+                continue
+            if door.axis == "horizontal":
+                x0, x1 = self._door_start_x(door), self._door_end_x(door)
+                seam = self._get_seam_y(door)
+                y0, y1 = (seam - depth, seam) if door.outer_edge == "top" else (seam, seam + depth)
+            else:
+                y0, y1 = self._door_start_y(door), self._door_end_y(door)
+                seam = self._get_seam_x(door)
+                x0, x1 = (seam - depth, seam) if door.outer_edge == "left" else (seam, seam + depth)
+            shape_draw.rectangle((x0, y0, x1 - 1, y1 - 1), fill=0)
+            effect_draw.rectangle((x0, y0, x1 - 1, y1 - 1), fill=(0, 0, 0, 0))
 
     def _init_grid_constants(self):
         """
@@ -701,11 +859,31 @@ class Dungeon(RegularCard):
         `GRID_COLUMNS`, `GRID_ROWS`).
         """
 
-        self.TILE_SIZE = 107
-        self.GRID_ORIGIN_X = 147
-        self.GRID_ORIGIN_Y = 387
-        self.GRID_COLUMNS = 16  # 16 * 107 = 1712 ~= 1716 = 2010 - 2 * 147
-        self.GRID_ROWS = 19  # 19 * 107 = 2033 ~= 2036
+        # The wall art was drawn on an 80px grid on a 1500x2100 card, scaled up by 2010 / 1500 = 1.34,
+        # so a tile is 107.2px (not a whole number; see `_grid_x`/`_grid_y`). Rounding it to 107 left
+        # the room walls a few pixels short of the outer wall on the bottom and right.
+        self.TILE_SIZE = 80 * 1.34
+        self.GRID_ORIGIN_X = 147  # 110 * 1.34 = 147.4
+        self.GRID_ORIGIN_Y = 387  # 289 * 1.34 = 387.26
+        self.GRID_COLUMNS = 16
+        self.GRID_ROWS = 19
+
+    def _grid_x(self, column: int) -> int:
+        """
+        Return the pixel x of the vertical grid line on the left of a tile column (`GRID_COLUMNS`
+        for the right edge of the grid). `TILE_SIZE` may be fractional, so each grid line is
+        rounded on its own rather than accumulating rounding error across the grid.
+        """
+
+        return self.GRID_ORIGIN_X + int(column * self.TILE_SIZE + 0.5)
+
+    def _grid_y(self, row: int) -> int:
+        """
+        Return the pixel y of the horizontal grid line on top of a tile row (`GRID_ROWS` for the
+        bottom edge of the grid). See `_grid_x`.
+        """
+
+        return self.GRID_ORIGIN_Y + int(row * self.TILE_SIZE + 0.5)
 
     def _init_wall_constants(self):
         """
@@ -751,7 +929,8 @@ class Dungeon(RegularCard):
         """
 
         return re.compile(
-            r"\{\s*(rowspan|row|new-?row|id|span|height|to|doors?|nameless|no-?name|no-?arrows?|arrows?)"
+            r"\{\s*(rowspan|row|new-?row|id|span|height|to|doors?|nameless|no-?name|no-?arrows?|arrows?"
+            r"|entrances?|exits?)"
             r"\s*(?:[=:]\s*([^{}]*?))?\s*\}",
             re.IGNORECASE,
         )
@@ -819,18 +998,25 @@ class Dungeon(RegularCard):
             clip=None, clip_axis_vertical=False)` closure, passed in since it isn't a method.
 
         door : Dungeon.Door
-            The horizontal doorway to stamp.
+            The horizontal doorway to stamp. An entrance/exit only gets the half of the piece on
+            the inside of the dungeon.
         """
 
+        seam_y = self._get_seam_y(door)
+        half = self.DOORWAY_PIECE_HEIGHT // 2
+        clip = None
+        if door.outer_edge == "top":
+            clip = (seam_y, seam_y + half)
+        elif door.outer_edge == "bottom":
+            clip = (seam_y - half, seam_y)
         stamp_wall_piece(
             shape,
             effect,
             self.WALL_HORIZONTAL_DOORWAY_PIECE,
-            (
-                self._door_center_x(door) - self.DOORWAY_PIECE_WIDTH // 2,
-                self._get_seam_y(door) - self.DOORWAY_PIECE_HEIGHT // 2,
-            ),
+            (self._door_center_x(door) - self.DOORWAY_PIECE_WIDTH // 2, seam_y - half),
             (self.DOORWAY_PIECE_WIDTH, self.DOORWAY_PIECE_HEIGHT),
+            clip,
+            clip_axis_vertical=True,
         )
 
     def _stamp_vertical_doorway(self, shape: Image.Image, effect: Image.Image, stamp_wall_piece, door: "Dungeon.Door"):
@@ -851,18 +1037,25 @@ class Dungeon(RegularCard):
             clip=None, clip_axis_vertical=False)` closure, passed in since it isn't a method.
 
         door : Dungeon.Door
-            The vertical doorway to stamp.
+            The vertical doorway to stamp. An entrance/exit only gets the half of the piece on
+            the inside of the dungeon.
         """
 
+        seam_x = self._get_seam_x(door)
+        half = self.DOORWAY_PIECE_HEIGHT // 2
+        clip = None
+        if door.outer_edge == "left":
+            clip = (seam_x, seam_x + half)
+        elif door.outer_edge == "right":
+            clip = (seam_x - half, seam_x)
         stamp_wall_piece(
             shape,
             effect,
             self.WALL_VERTICAL_DOORWAY_PIECE,
-            (
-                self._get_seam_x(door) - self.DOORWAY_PIECE_HEIGHT // 2,
-                self._door_center_y(door) - self.DOORWAY_PIECE_WIDTH // 2,
-            ),
+            (seam_x - half, self._door_center_y(door) - self.DOORWAY_PIECE_WIDTH // 2),
             (self.DOORWAY_PIECE_HEIGHT, self.DOORWAY_PIECE_WIDTH),
+            clip,
+            clip_axis_vertical=False,
         )
 
     def _parse_door_targets(self, value: str) -> list[str]:
@@ -1239,7 +1432,9 @@ class Dungeon(RegularCard):
             return True
 
         def text_weight(room: "Dungeon.Room") -> float:
-            content_width = max((room.tile_x1 - room.tile_x0) * self.TILE_SIZE - 2 * self.ROOM_CONTENT_INSET_X, 1)
+            content_width = max(
+                self._grid_x(room.tile_x1) - self._grid_x(room.tile_x0) - 2 * self.ROOM_CONTENT_INSET_X, 1
+            )
             natural_height = self._measure_room_content(room, self.ROOM_TEXT_MAX_FONT_SIZE, content_width)["height"]
             if natural_height == float("inf"):
                 natural_height = self.RULES_BOX_HEIGHT
@@ -1264,7 +1459,7 @@ class Dungeon(RegularCard):
             body_margin = int(max(self.ROOM_TEXT_MAX_FONT_SIZE, 1) * 0.25)
 
             needed = name_width + 2 * body_margin + 2 * self.ROOM_CONTENT_INSET_X
-            return min((needed + self.TILE_SIZE - 1) // self.TILE_SIZE, self.GRID_COLUMNS)
+            return min(math.ceil(needed / self.TILE_SIZE), self.GRID_COLUMNS)
 
         weight_of = {room.index: text_weight(room) for room in self.rooms}
         name_of = {room.index: name_columns(room) for room in self.rooms}
@@ -1336,7 +1531,9 @@ class Dungeon(RegularCard):
             Return the height a room's contents want, at the maximum font size, in its own width.
             """
 
-            content_width = max((room.tile_x1 - room.tile_x0) * self.TILE_SIZE - 2 * self.ROOM_CONTENT_INSET_X, 1)
+            content_width = max(
+                self._grid_x(room.tile_x1) - self._grid_x(room.tile_x0) - 2 * self.ROOM_CONTENT_INSET_X, 1
+            )
             metrics = self._measure_room_content(room, self.ROOM_TEXT_MAX_FONT_SIZE, content_width)
             return metrics["height"] + 2 * self.ROOM_CONTENT_INSET_Y
 
@@ -1406,10 +1603,10 @@ class Dungeon(RegularCard):
         for room in self.rooms:
             room.tile_y0 = row_tops[room.row]
             room.tile_y1 = row_tops[min(room.row + room.rowspan, len(self.rows))]
-            room.pixel_x = self.GRID_ORIGIN_X + room.tile_x0 * self.TILE_SIZE
-            room.pixel_y = self.GRID_ORIGIN_Y + room.tile_y0 * self.TILE_SIZE
-            room.pixel_width = (room.tile_x1 - room.tile_x0) * self.TILE_SIZE
-            room.pixel_height = (room.tile_y1 - room.tile_y0) * self.TILE_SIZE
+            room.pixel_x = self._grid_x(room.tile_x0)
+            room.pixel_y = self._grid_y(room.tile_y0)
+            room.pixel_width = self._grid_x(room.tile_x1) - room.pixel_x
+            room.pixel_height = self._grid_y(room.tile_y1) - room.pixel_y
 
     def _shared_wall_width(self, first: "Dungeon.Room", second: "Dungeon.Room") -> int:
         """
@@ -1696,28 +1893,28 @@ class Dungeon(RegularCard):
         Return the pixel x where a horizontal doorway's opening begins.
         """
 
-        return self.GRID_ORIGIN_X + door.tile_x0 * self.TILE_SIZE
+        return self._grid_x(door.tile_x0)
 
     def _door_end_x(self, door: "Dungeon.Door") -> int:
         """
         Return the pixel x where a horizontal doorway's opening ends.
         """
 
-        return self.GRID_ORIGIN_X + door.tile_x1 * self.TILE_SIZE
+        return self._grid_x(door.tile_x1)
 
     def _door_start_y(self, door: "Dungeon.Door") -> int:
         """
         Return the pixel y where a vertical doorway's opening begins.
         """
 
-        return self.GRID_ORIGIN_Y + door.tile_y * self.TILE_SIZE
+        return self._grid_y(door.tile_y)
 
     def _door_end_y(self, door: "Dungeon.Door") -> int:
         """
         Return the pixel y where a vertical doorway's opening ends.
         """
 
-        return self.GRID_ORIGIN_Y + door.tile_y1 * self.TILE_SIZE
+        return self._grid_y(door.tile_y1)
 
     def _get_room_body_text(self, room: "Dungeon.Room", centered: bool | None = None) -> str:
         """
@@ -1730,7 +1927,12 @@ class Dungeon(RegularCard):
         # {center} must come first: applied mid-stream it only retroactively centers the line
         # being built when it's encountered, so a trailing {center} would leave any line that
         # already wrapped before it (e.g. a multi-line room body) stuck left-aligned.
-        return f"{{center}}{text}" if centered else text
+        if not centered:
+            return text
+        # Each {flavor}/{divider} starts a new block whose alignment resets to left, so it needs its
+        # own {center} (after any leading whitespace, or the newline would become a blank line)
+        text = re.sub(r"(\{(?:flavor|divider)\}\s*)", r"\1{center}", text, flags=re.IGNORECASE)
+        return f"{{center}}{text}"
 
     def _get_room_name_text(self, room: "Dungeon.Room") -> str:
         """
@@ -2097,9 +2299,9 @@ class Dungeon(RegularCard):
 
             shape = Image.new("L", (self.CARD_WIDTH, self.CARD_HEIGHT), 0)
             effect = Image.new("RGBA", (self.CARD_WIDTH, self.CARD_HEIGHT), (0, 0, 0, 0))
-            tile = (self.TILE_SIZE, self.TILE_SIZE)
 
             self._stamp_outer_wall(shape, effect, stamp_wall_piece)
+            self._clear_outer_doorways(shape, effect)
 
             for room in self.rooms:
                 for column in range(room.tile_x0, room.tile_x1):
@@ -2137,8 +2339,11 @@ class Dungeon(RegularCard):
                         ):
                             continue
 
-                        x = self.GRID_ORIGIN_X + column * self.TILE_SIZE
-                        y = self.GRID_ORIGIN_Y + row * self.TILE_SIZE
+                        # Tiles can be a fractional number of pixels, so each one spans from its
+                        # own rounded grid line to the next (some tiles are a pixel wider than others)
+                        x = self._grid_x(column)
+                        y = self._grid_y(row)
+                        tile = (self._grid_x(column + 1) - x, self._grid_y(row + 1) - y)
 
                         if is_top and is_left:
                             name = "top_left"
@@ -2160,10 +2365,10 @@ class Dungeon(RegularCard):
                         is_vertical_wall = (is_left or is_right) and not (is_top or is_bottom)
                         if is_vertical_wall:
                             gaps = room.left_pixel_gaps if is_left else room.right_pixel_gaps
-                            span = (y, y + self.TILE_SIZE)
+                            span = (y, y + tile[1])
                         else:
                             gaps = room.top_pixel_gaps if is_top else (room.bottom_pixel_gaps if is_bottom else [])
-                            span = (x, x + self.TILE_SIZE)
+                            span = (x, x + tile[0])
 
                         visible = subtract_intervals(span[0], span[1], gaps)
 
@@ -2208,14 +2413,14 @@ class Dungeon(RegularCard):
         Return the pixel y centerline of the horizontal wall a doorway is in.
         """
 
-        return self.GRID_ORIGIN_Y + door.tile_y * self.TILE_SIZE
+        return self._grid_y(door.tile_y)
 
     def _get_seam_x(self, door: "Dungeon.Door") -> int:
         """
         Return the pixel x centerline of the vertical wall a doorway is in.
         """
 
-        return self.GRID_ORIGIN_X + door.tile_x0 * self.TILE_SIZE
+        return self._grid_x(door.tile_x0)
 
     def _door_center_x(self, door: "Dungeon.Door") -> int:
         """
