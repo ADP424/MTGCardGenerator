@@ -1,10 +1,149 @@
+import math
 import re
 import warnings
 from datetime import MINYEAR, datetime
 
-from PIL import Image, ImageChops, ImageFont
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 from log import log
+
+
+def dilate_mask(mask: Image.Image, radius: float, samples: int = 4) -> Image.Image:
+    """
+    Grow an "L" mask outward by a disc of the given radius (a morphological dilation). The disc's
+    edge is anti-aliased by averaging the dilation over `samples` radii spread across one pixel.
+
+    Parameters
+    ----------
+    mask: Image
+        The "L" mask to grow. It needs at least `radius + 1` pixels of empty border on every side,
+        or the growth gets cut off at the image edge.
+
+    radius: float
+        How far to grow the mask, in pixels.
+
+    samples: int, default: 4
+        How many radii to average for the anti-aliased edge. 1 gives a hard-edged disc.
+
+    Returns
+    -------
+    Image
+        A new "L" mask the same size as `mask`.
+    """
+
+    if radius <= 0:
+        return mask.copy()
+
+    radii = [radius + (index + 0.5) / samples - 0.5 for index in range(samples)]
+    reach = int(math.floor(max(radii)))
+    source = np.asarray(mask, dtype=np.uint8)
+
+    # A disc is a stack of horizontal runs, one per row offset, so dilate horizontally first,
+    # keeping every run width from 0 to `reach`, then stack the right width at each row offset.
+    horizontal = [source]
+    current = source
+    for k in range(1, reach + 1):
+        current = current.copy()
+        np.maximum(current[:, k:], source[:, :-k], out=current[:, k:])
+        np.maximum(current[:, :-k], source[:, k:], out=current[:, :-k])
+        horizontal.append(current)
+
+    total = np.zeros(source.shape, dtype=np.uint16)
+    for sample_radius in radii:
+        if sample_radius < 0:
+            total += source
+            continue
+        sample_reach = int(math.floor(sample_radius))
+        result = horizontal[sample_reach].copy()
+        for dy in range(1, sample_reach + 1):
+            run = horizontal[int(math.floor(math.sqrt(max(sample_radius * sample_radius - dy * dy, 0))))]
+            np.maximum(result[dy:], run[:-dy], out=result[dy:])
+            np.maximum(result[:-dy], run[dy:], out=result[:-dy])
+        total += result
+
+    return Image.fromarray(((total + samples // 2) // samples).astype(np.uint8), "L")
+
+
+def draw_text(
+    draw: ImageDraw.ImageDraw,
+    xy: tuple[float, float],
+    text: str,
+    fill=None,
+    font: ImageFont.FreeTypeFont = None,
+    stroke_width: float = 0,
+    stroke_fill=None,
+    **kwargs,
+):
+    """
+    Use this instead of `draw.text` to draw text, outlined or not. Takes the same arguments.
+
+    Pillow outlines text with FreeType's stroker, which leaves wedge-shaped gaps in thick outlines
+    wherever glyph contours meet at sharp angles (the ear of a "g", the top of a "t", ...). This
+    builds the outline by growing the text's own fill shape outward instead, which can't leave
+    gaps. Without `stroke_width`, this is plain `draw.text`.
+
+    Parameters
+    ----------
+    draw: ImageDraw.ImageDraw
+        The Pillow drawing context.
+
+    xy: tuple[float, float]
+        Where to draw the text, as for `draw.text`.
+
+    text: str
+        The text to draw.
+
+    fill: ink, optional
+        The text color.
+
+    font: FreeTypeFont, optional
+        The font to draw the text in.
+
+    stroke_width: float, default: 0
+        How thick the outline is, in pixels.
+
+    stroke_fill: ink, optional
+        The outline color. The text color if not given, the same as `draw.text`.
+
+    kwargs: dict
+        Any other `draw.text` arguments (anchor, spacing, features, ...).
+    """
+
+    if not stroke_width or kwargs.get("embedded_color"):
+        draw.text(xy, text, fill=fill, font=font, stroke_width=stroke_width, stroke_fill=stroke_fill, **kwargs)
+        return
+
+    left, top, right, bottom = draw.textbbox(xy, text, font=font, stroke_width=stroke_width, **kwargs)
+    padding = 2
+    origin_x = int(math.floor(left)) - padding
+    origin_y = int(math.floor(top)) - padding
+    size = (
+        int(math.ceil(right)) - origin_x + padding,
+        int(math.ceil(bottom)) - origin_y + padding,
+    )
+    if size[0] <= 0 or size[1] <= 0:
+        return
+
+    # Lay the text out with the real stroke width (it affects multiline spacing and anchors), but
+    # only keep the fill shape: the stroke is drawn in "ink 0" onto an empty mask, so it's invisible.
+    fill_mask = Image.new("L", size, 0)
+    mask_draw = ImageDraw.Draw(fill_mask)
+    mask_draw.fontmode = draw.fontmode
+    mask_draw.text(
+        (xy[0] - origin_x, xy[1] - origin_y),
+        text,
+        fill=255,
+        font=font,
+        stroke_width=stroke_width,
+        stroke_fill=0,
+        **kwargs,
+    )
+
+    draw.bitmap(
+        (origin_x, origin_y), dilate_mask(fill_mask, stroke_width), fill=fill if stroke_fill is None else stroke_fill
+    )
+    draw.bitmap((origin_x, origin_y), fill_mask, fill=fill)
 
 
 def load_font(filepath: str, size: int) -> ImageFont.FreeTypeFont:

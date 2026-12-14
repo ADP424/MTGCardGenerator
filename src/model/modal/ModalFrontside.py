@@ -12,7 +12,7 @@ from constants import (
 from log import log
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import load_font, replace_ticks
+from utils import draw_text, load_font, replace_ticks
 
 
 class ModalFrontside(RegularCard):
@@ -319,7 +319,8 @@ class ModalFrontside(RegularCard):
                                 curr_directive,
                             )
                         base_y = self.REMINDER_TEXT_MANA_BOTTOM_Y - self.REMINDER_Y - min(text_height, ascent)
-                        draw.text(
+                        draw_text(
+                            draw,
                             (curr_x, base_y + y_offset),
                             value,
                             font=curr_font,

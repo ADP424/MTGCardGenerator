@@ -135,6 +135,7 @@ from model.showcase.textless.MagicFest2025 import MagicFest2025
 from model.showcase.textless.Textless import Textless
 from model.showcase.Vault import Vault
 from model.showcase.WantedPoster import WantedPoster
+from model.showcase.Woodland import Woodland
 from model.showcase.Zendikar import Zendikar
 from model.split.fuse.Fuse import Fuse
 from model.split.Split import Split
@@ -601,6 +602,7 @@ def process_spreadsheets(
         "wanted poster": WantedPoster,
         "breaking news": BreakingNews,
         "vault": Vault,
+        "woodland": Woodland,
         "invention": Invention,
         "textless invention": TextlessInvention,
         "monopoly": Monopoly,

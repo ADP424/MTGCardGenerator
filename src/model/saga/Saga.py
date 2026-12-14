@@ -9,7 +9,7 @@ from constants import (
 )
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import int_to_roman_numeral, load_font, paste_image
+from utils import draw_text, int_to_roman_numeral, load_font, paste_image
 
 
 class Saga(RegularCard):
@@ -406,7 +406,8 @@ class Saga(RegularCard):
             bounding_box = chapter_number_font.getbbox(numeral)
             text_height = int(bounding_box[3] - bounding_box[1])
 
-            draw.text(
+            draw_text(
+                draw,
                 ((self.CHAPTER_NUMBER_WIDTH - text_width) // 2, 0),
                 numeral,
                 font=chapter_number_font,

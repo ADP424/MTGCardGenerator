@@ -17,7 +17,7 @@ from constants import (
 from log import log
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import add_drop_shadow, load_font, open_image, replace_ticks
+from utils import add_drop_shadow, draw_text, load_font, open_image, replace_ticks
 
 
 class TVNews(RegularCard):
@@ -260,7 +260,7 @@ class TVNews(RegularCard):
         if len(title_text) > 0 and len(type_text) > 0:
             curr_x += self.TITLE_TYPE_BULLET_GAP
             bullet_y = title_y
-            draw.text((curr_x, bullet_y), "•", font=title_font, fill=self.TITLE_FONT_COLOR)
+            draw_text(draw, (curr_x, bullet_y), "•", font=title_font, fill=self.TITLE_FONT_COLOR)
             curr_x += int(title_font.getlength("•")) + self.TITLE_TYPE_BULLET_GAP
 
         if len(type_text) > 0:

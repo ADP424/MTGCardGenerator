@@ -16,7 +16,7 @@ from constants import (
 from log import log
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import load_font, paste_image
+from utils import draw_text, load_font, paste_image
 
 
 class Planeswalker(RegularCard):
@@ -397,7 +397,8 @@ class Planeswalker(RegularCard):
             bounding_box = ability_cost_font.getbbox(cost)
             text_height = int(bounding_box[3] - bounding_box[1])
 
-            draw.text(
+            draw_text(
+                draw,
                 ((self.ABILITY_COST_TEXT_WIDTH - text_width) // 2, 0),
                 cost,
                 font=ability_cost_font,

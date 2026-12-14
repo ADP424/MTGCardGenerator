@@ -14,7 +14,7 @@ from constants import (
 from log import log
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import load_font
+from utils import draw_text, load_font
 
 
 class Class(RegularCard):
@@ -342,7 +342,8 @@ class Class(RegularCard):
 
                 colon_bounding_box = level_font.getbbox(":")
                 colon_height = int(colon_bounding_box[3] - colon_bounding_box[1])
-                draw.text(
+                draw_text(
+                    draw,
                     (curr_x, (CLASS_HEADER.image.height - colon_height) // 2),
                     ":",
                     font=colon_font,

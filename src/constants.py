@@ -228,7 +228,6 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     "showcase/ravnica": (1500, 2100),
     "showcase/samurai": (1500, 2100),
     "showcase/signature_spellbook": (1500, 2100),
-    "showcase/sketch": (1500, 2100),
     "showcase/skyscraper": (1500, 2100),
     "showcase/stained_glass": (1500, 2100),
     "showcase/storybook": (1500, 2100),
@@ -1094,7 +1093,7 @@ DIRECTIVE_FONTS: dict[str, tuple[str, str | None]] = {
     "hebrew": (NOTO_SANS_HEBREW, None),
     "hindi": (NOTO_SANS_DEVANAGARI, None),
     "thai": (NOTO_SANS_THAI, None),
-    "tamil": (NOTO_SANS_TAMIL, None),  # Noto Sans Tamil has no italic variant upstream
+    "tamil": (NOTO_SANS_TAMIL, None),  # Noto Sans Tamil has no italic variant
     "bengali": (NOTO_SANS_BENGALI, None),
     "emoji": (NOTO_EMOJI, None),
 }

@@ -19,7 +19,7 @@ from constants import (
 )
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import load_font
+from utils import draw_text, load_font
 
 
 class Pokemon(RegularCard):
@@ -188,7 +188,7 @@ class Pokemon(RegularCard):
             text_height = bbox[3] - bbox[1]
             x_pos = (width - text_width) // 2 - bbox[0]
             y_pos = (height - text_height) // 2 - bbox[1]
-            draw.text((x_pos, y_pos), value, font=font, fill=self.POWER_TOUGHNESS_FONT_COLOR)
+            draw_text(draw, (x_pos, y_pos), value, font=font, fill=self.POWER_TOUGHNESS_FONT_COLOR)
             self.text_layers.append(Layer(image, position))
 
         draw_centered(

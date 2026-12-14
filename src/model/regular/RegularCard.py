@@ -58,6 +58,7 @@ from utils import (
     add_drop_shadow,
     apply_alpha_mask,
     cardname_to_filename,
+    draw_text,
     get_card_key,
     load_font,
     open_image,
@@ -1069,7 +1070,7 @@ class RegularCard:
             y-offset cache lookup.
 
         kwargs: dict
-            Additional arguments passed to draw.text (fill, stroke_width, stroke_fill, etc.).
+            Additional arguments passed to `utils.draw_text` (fill, stroke_width, stroke_fill, etc.).
         """
 
         chunks = self._split_ucs_chunks(text, primary_font, fallback_fonts)
@@ -1078,7 +1079,7 @@ class RegularCard:
             draw_y = y
             if directive is not None and primary_font_path is not None and font_size is not None:
                 draw_y += self._fallback_font_y_offset(primary_font_path, font_size, italic, directive)
-            draw.text((x, draw_y), chunk_text, font=font, **kwargs)
+            draw_text(draw, (x, draw_y), chunk_text, font=font, **kwargs)
             x += font.getlength(chunk_text)
 
     def _get_ucs_chunks_length(
@@ -1398,7 +1399,8 @@ class RegularCard:
             draw = ImageDraw.Draw(text_img)
             cap_height = bbox[3] - bbox[1]
             text_y = (self.MANA_COST_SYMBOL_SIZE - cap_height) // 2 - bbox[1]
-            draw.text(
+            draw_text(
+                draw,
                 (outline_size, text_y + outline_size),
                 display,
                 font=_mana_text_font,
@@ -2392,9 +2394,10 @@ class RegularCard:
                 contour, so they combine visually instead of stacking.
                 """
 
-                draw.text(xy, value, font=font, **kwargs)
+                draw_text(draw, xy, value, font=font, **kwargs)
                 if bold:
-                    draw.text(
+                    draw_text(
+                        draw,
                         xy,
                         value,
                         font=font,
