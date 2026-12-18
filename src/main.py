@@ -96,12 +96,14 @@ from model.room.Room import Room
 from model.saga.Saga import Saga
 from model.saga.TransformSaga import TransformSaga
 from model.showcase.BreakingNews import BreakingNews
+from model.showcase.BurningRevelations import BurningRevelations
 from model.showcase.ClearTextbox import ClearTextbox
 from model.showcase.Crystal import Crystal
 from model.showcase.double_feature.DoubleFeature import DoubleFeature
 from model.showcase.double_feature.DoubleFeaturePlaneswalker import (
     DoubleFeaturePlaneswalker,
 )
+from model.showcase.Draconic import Draconic
 from model.showcase.extended.Extended import Extended
 from model.showcase.extended.ShortExtended import ShortExtended
 from model.showcase.Frameless import Frameless
@@ -521,7 +523,7 @@ def process_spreadsheets(
     layout_to_subclass = {
         # Regular
         "regular": RegularCard,
-        "draconic": RegularCard,
+        "draconic": Draconic,
         "regular split rules text": RegularSplitRulesText,
         "regular split rules text old": RegularSplitRulesText,
         "mutate": Mutate,
@@ -603,6 +605,7 @@ def process_spreadsheets(
         "breaking news": BreakingNews,
         "vault": Vault,
         "woodland": Woodland,
+        "burning revelations": BurningRevelations,
         "invention": Invention,
         "textless invention": TextlessInvention,
         "monopoly": Monopoly,

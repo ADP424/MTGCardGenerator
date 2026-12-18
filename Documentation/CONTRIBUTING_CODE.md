@@ -154,6 +154,8 @@ Standalone scripts in `tools/`, independent of the main pipeline:
 | `resize_frames.py` | Bulk-convert a frame directory between base resolutions (avoid if you can, see [Contributing Assets §2](CONTRIBUTING_ASSETS.md#resolution)). |
 | `generate_wall_effect.py` | Generate the dungeon wall shape/effect piece set. |
 | `slide_compare_app.py` | Side-by-side slider for comparing a render against a reference image (see [Checking your output](#checking-your-output)). |
+| `build_burning_revelations_font.py` | Rebuild `fonts/burning_revelations/burning_revelations.ttf` from the glyphs traced off the real cards in `fonts/burning_revelations/glyphs/`, synthesizing the characters the cards never show. |
+| `build_burning_revelations_mana_symbols.py` | Regenerate the hand-inked Burning Revelations pips in `images/mana_symbols/showcase/burning_revelations/` (run the font build first; numbers and X/Y/Z use the font). |
 
 ---
 

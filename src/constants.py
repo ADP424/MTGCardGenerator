@@ -112,11 +112,13 @@ SET_SYMBOLS_PATH = "images/collector_info/set_symbols"
 OVERLAYS_PATH = "images/art/overlay"
 DICE_SECTION_PATH = "images/other/dice_section"
 
-# The (width, height) of each frame directory under FRAMES_PATH
+# The (width, height) of each frame directory under FRAMES_PATH. A key may also name a single frame file
+# (path without ".png"), for a stray file whose size differs from the rest of its directory.
 FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     "": (2010, 2814),
     # Top-level small frames
     "adventure": (1500, 2100),
+    "adventure/enchantment": (2010, 2814),
     "aftermath": (1500, 2100),
     "attraction": (1500, 2100),
     "cardback": (1500, 2100),
@@ -145,8 +147,13 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     # Regular
     "regular/transform/back/meld": (2814, 2010),
     # Saga
-    "saga/old": (1500, 2100),
+    "saga/old": (2010, 2814),
+    "saga/old/banner_stripe": (1500, 2100),
+    "saga/old/chapter": (1500, 2100),
+    "saga/old/divider": (1500, 2100),
+    "saga/old/holo": (1500, 2100),
     "saga/creature/old": (1500, 2100),
+    "saga/creature/old/transform": (2010, 2814),
     "saga/transform": (1500, 2100),
     # TODO: saga/ub/mask/{banner,banner_right,border,frame,pinline,text,text_right,title,type}.png
     # are 1500x2100 when the rest are 2010x2814
@@ -184,20 +191,25 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     "showcase/art_deco": (1500, 2100),
     # TODO: showcase/borderless/mask_no_border.png is a stray 2010x2814 file
     "showcase/borderless": (1500, 2100),
-    "showcase/clear_textbox": (1500, 2100),
+    "showcase/clear_textbox": (2010, 2814),
     "showcase/commander_legends": (1500, 2100),
     "showcase/crystal": (1500, 2100),
     "showcase/dnd": (1500, 2100),
-    "showcase/draconic": (1500, 2100),
+    "showcase/draconic": (2010, 2814),
+    "showcase/draconic/adventure_box": (1500, 2100),
     "showcase/dragonstorm": (1500, 2100),
     "showcase/equinox": (1500, 2100),
     "showcase/etched": (1500, 2100),
     "showcase/expedition": (1500, 2100),
-    "showcase/extended": (1500, 2100),
+    "showcase/extended": (2010, 2814),
+    "showcase/extended/planeswalker": (1500, 2100),
+    "showcase/extended/short": (1500, 2100),
+    "showcase/extended/snow": (1500, 2100),
     "showcase/fang": (1500, 2100),
     "showcase/fnm": (1500, 2100),
     "showcase/full_art_basic": (1500, 2100),
     "showcase/full_text": (1500, 2100),
+    "showcase/full_text/power_toughness": (2010, 2814),
     "showcase/future": (1500, 2100),
     "showcase/ghostfire": (4250, 5950),
     "showcase/gilded": (1500, 2100),
@@ -213,6 +225,7 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     "showcase/japan/nickname": (2010, 2814),
     "showcase/kaldheim": (1500, 2100),
     "showcase/lotr": (1500, 2100),
+    "showcase/lotr/scroll": (2010, 2814),
     "showcase/lotr/saga": (2010, 2814),
     "showcase/textless": (1500, 2100),
     "showcase/modern_horizons_2/legendary_crown": (3000, 4200),
@@ -225,6 +238,7 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     "showcase/promo": (1500, 2100),
     # TODO: showcase/promo/enchantment/{colorless,land,vehicle}.png are stray 1500x2100 files
     "showcase/promo/enchantment": (2010, 2814),
+    "showcase/promo/legendary_crown/colorless": (2010, 2814),
     "showcase/ravnica": (1500, 2100),
     "showcase/samurai": (1500, 2100),
     "showcase/signature_spellbook": (1500, 2100),
@@ -248,7 +262,8 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
 def get_frame_base_size(frame_path: str) -> tuple[int, int]:
     """
     Resolve the (width, height) a frame image at the given path was authored at, by finding the
-    longest matching directory prefix in `FRAME_DIRECTORY_BASE_SIZES`.
+    longest matching key in `FRAME_DIRECTORY_BASE_SIZES`: either a directory prefix of the path, or
+    the full path itself (for a single file whose size differs from its directory).
 
     Parameters
     ----------
@@ -267,7 +282,7 @@ def get_frame_base_size(frame_path: str) -> tuple[int, int]:
     best_prefix = ""
     best_size = FRAME_DIRECTORY_BASE_SIZES[""]
     for prefix, size in FRAME_DIRECTORY_BASE_SIZES.items():
-        if prefix != "" and frame_dir != prefix and not frame_dir.startswith(f"{prefix}/"):
+        if prefix not in ("", frame_dir, frame_path) and not frame_dir.startswith(f"{prefix}/"):
             continue
         if len(prefix) >= len(best_prefix):
             best_prefix = prefix
@@ -301,6 +316,8 @@ MPLANTIN_ITALICS = "fonts/mplantin/mplantin_italics.ttf"
 
 # Non-Standard/Showcase Fonts
 ARIAL_BLACK = "fonts/arial_black/arial_black.ttf"
+
+BURNING_REVELATIONS = "fonts/burning_revelations/burning_revelations.ttf"
 
 BARLOW = "fonts/barlow/barlow.ttf"
 BARLOW_BOLD = "fonts/barlow/barlow_bold.ttf"
@@ -1922,6 +1939,47 @@ BREAKING_NEWS_SYMBOL_PLACEHOLDER_KEY = {
     "c/2": Symbol(BREAKING_NEWS_TWO_COLORLESS_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
 }
 
+# Showcase Burning Revelations Mana Symbols (generated by tools/build_burning_revelations_mana_symbols.py)
+BURNING_REVELATIONS_MANA_PATH = f"{MANA_SYMBOLS_PATH}/showcase/burning_revelations"
+_BURNING_REVELATIONS_COLORS = {"w": "white", "u": "blue", "b": "black", "r": "red", "g": "green"}
+_BURNING_REVELATIONS_HYBRIDS = (
+    ("w", "u"),
+    ("w", "b"),
+    ("u", "b"),
+    ("u", "r"),
+    ("b", "r"),
+    ("b", "g"),
+    ("r", "g"),
+    ("r", "w"),
+    ("g", "w"),
+    ("g", "u"),
+)
+BURNING_REVELATIONS_SYMBOL_PLACEHOLDER_KEY = {
+    # Mono-Colored Mana
+    **{
+        key: Symbol(open_image(f"{BURNING_REVELATIONS_MANA_PATH}/mono/{name}.png"))
+        for key, name in {**_BURNING_REVELATIONS_COLORS, "c": "colorless"}.items()
+    },
+    # Numbered Mana
+    **{str(n): Symbol(open_image(f"{BURNING_REVELATIONS_MANA_PATH}/mono/{n}.png")) for n in range(21)},
+    # Variable Mana
+    **{v: Symbol(open_image(f"{BURNING_REVELATIONS_MANA_PATH}/variable/{v}.png")) for v in "xyz"},
+    # Tap
+    "t": Symbol(open_image(f"{BURNING_REVELATIONS_MANA_PATH}/tap/tap.png")),
+    # Standard Hybrid Mana, either order
+    **{
+        f"{a}/{b}": Symbol(
+            open_image(
+                f"{BURNING_REVELATIONS_MANA_PATH}/hybrid/"
+                f"{_BURNING_REVELATIONS_COLORS[first]}_{_BURNING_REVELATIONS_COLORS[second]}.png"
+            ),
+            HYBRID_MANA_SYMBOL_SIZE_MULT,
+        )
+        for first, second in _BURNING_REVELATIONS_HYBRIDS
+        for a, b in ((first, second), (second, first))
+    },
+}
+
 # Planeswalker Abilities
 PLANESWALKER_ABILITY_BODY_EVEN = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/body/even.png"))
 PLANESWALKER_ABILITY_BODY_ODD = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/body/odd.png"))
@@ -1960,5 +2018,6 @@ FUTURE_SHIFTED_TYPE_ICON_KEY = {
 # Other
 RULES_DIVIDING_LINE = Symbol(open_image("images/other/divider.png"))
 LIGHT_RULES_DIVIDING_LINE = Symbol(open_image("images/other/light_divider.png"))
+BURNING_REVELATIONS_RULES_DIVIDING_LINE = Symbol(open_image("images/other/burning_revelations_divider.png"))
 ARTIST_BRUSH = Symbol(open_image("images/collector_info/artist_brush.png"), 1.25)
 BLACK_BRUSH = Symbol(open_image("images/collector_info/black_brush.png"), recolorable=True)

@@ -64,6 +64,7 @@ New frames should be **2010×2814** (portrait) or **2814×2010** (landscape). Ev
 
 - Adding files to an **existing** directory: match that directory's size.
 - Adding a **new** directory at a non-standard size: add one entry to `FRAME_DIRECTORY_BASE_SIZES`. Don't resize the artwork, rescaling costs quality and is handled for you.
+- A **single file** whose size differs from the rest of its directory (e.g. one upgraded crown in an otherwise 1500×2100 folder): add an entry keyed by the file's own path, without `.png` (e.g. `"showcase/promo/legendary_crown/colorless"`). The longest matching key wins, so file entries override their directory.
 - Only if you absolutely must change the size of an existing directory's files (e.g. fixing a set of mismatched strays), `tools/resize_frames.py` does the bulk conversion.
 
 ### Naming
