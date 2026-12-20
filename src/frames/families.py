@@ -94,10 +94,10 @@ SPLIT = FrameFamily("split", horizontal=True)
 TOKEN_PT = "token/power_toughness"
 
 
-def token(folder: str) -> FrameFamily:
+def token(root: str = "token", pt: str | None = TOKEN_PT) -> FrameFamily:
     return FrameFamily(
-        f"token/{folder}",
-        pt=TOKEN_PT,
+        root,
+        pt=pt,
         crown=f"{CROWN}/floating",
         artifact_pinlines=True,
     )

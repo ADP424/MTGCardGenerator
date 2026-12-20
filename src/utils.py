@@ -457,21 +457,21 @@ def cardname_to_filename(card_name: str) -> str:
 
 def get_card_key(
     card_title: str,
-    card_additional_titles: str | list[str] = [],
     card_descriptor: str = "",
     card_spellbook: str = "",
 ) -> str:
     """
-    Return a card's unique identifier based on its title, additional titles, and descriptor.
+    Return a card's unique identifier based on its title, descriptor, and spellbook.
     Remove any formatting placeholders like "{UCS}".
+
+    Additional Title(s) are deliberately not part of the key: several layouts use that column for things
+    that aren't names (modal type hints, class level names, chat window titles), and two rows with the same
+    title are the same card unless a Descriptor says otherwise.
 
     Parameters
     ----------
     card_title: str
         The primary title of the card.
-
-    card_additional_titles: str | list[str], optional
-        Any additional titles the card has, either as a list of string with titles separated with newlines.
 
     card_descriptor: str, optional
         The extra descriptor of the card, if it has one.
@@ -482,17 +482,10 @@ def get_card_key(
     Returns
     -------
     str
-        The completed key, with the title/additional titles(s)/descriptor all separated by hyphens.
+        The completed key, with the title/descriptor/spellbook all separated by hyphens.
     """
 
-    if isinstance(card_additional_titles, str):
-        card_additional_titles = card_additional_titles.split("\n")
-
     card_key = re.sub(r"{.*?}", "", card_title)
-    for title in card_additional_titles:
-        title = re.sub(r"{.*?}", "", title.strip())
-        if len(title) > 0:
-            card_key += f" - {title}"
     card_key += f" - {re.sub(r"{.*?}", "", card_descriptor)}" if len(card_descriptor) > 0 else ""
     card_key += f" - {re.sub(r"{.*?}", "", card_spellbook)}" if len(card_spellbook) > 0 else ""
 

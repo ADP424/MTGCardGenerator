@@ -188,13 +188,73 @@ class Chat(RegularCard):
         # set by `_create_mana_cost_layer`. The first type line shrinks to fit left of it.
         self._window_mana_cost_left: int | None = None
 
-    def _create_title_layer(self):
+    def create_layers(
+        self,
+        create_art_layer: bool = True,
+        create_frame_layers: bool = True,
+        create_watermark_layer: bool = True,
+        create_rarity_symbol_layer: bool = True,
+        create_footer_layer: bool = True,
+        create_mana_cost_layer: bool = True,
+        create_title_layer: bool = True,
+        create_type_layer: bool = True,
+        create_rules_text_layer: bool = True,
+        create_power_toughness_layer: bool = True,
+        create_overlay_layers: bool = True,
+    ):
         """
-        Do nothing. On chat cards the title is rendered inline with the rules text (as the chat
-        "username" beginning each paragraph). The window's title bar holds the type line.
+        Append every frame, text, and collector layer to the card based on `self.metadata`.
+
+        Parameters
+        ----------
+        create_art_layer: bool, default: True
+            Whether to put the card's art in or not.
+
+        create_frame_layers: bool, default: True
+            Whether to put the card's frames on or not.
+
+        create_watermark_layer: bool, default: True
+            Whether to put the watermark on the card or not.
+
+        create_rarity_symbol_layer: bool, default: True
+            Whether to put the rarity/set symbol on the card or not.
+
+        create_footer_layer: bool, default: True
+            Whether to put the footer collector info on the bottom of the card or not.
+
+        create_mana_cost_layer: bool, default: True
+            Whether to put the mana cost of the card on it or not.
+
+        create_title_layer: bool, default: True
+            Whether to put the title of the card on it or not. Ignored; a chat card's title is drawn inline
+            in the rules text, as each message's username.
+
+        create_type_layer: bool, default: True
+            Whether to put the type line of the card on it or not.
+
+        create_rules_text_layer: bool, default: True
+            Whether to put the rules text of the card on it or not.
+
+        create_power_toughness_layer: bool, default: True
+            Whether to put the power & toughness of the card on it or not.
+
+        create_overlay_layers: bool, default: True
+            Whether to put the overlays on top of the card after everything else or not.
         """
 
-        return
+        super().create_layers(
+            create_art_layer,
+            create_frame_layers,
+            create_watermark_layer,
+            create_rarity_symbol_layer,
+            create_footer_layer,
+            create_mana_cost_layer,
+            False,  # a chat card's title is drawn inline in the rules text, as each message's username
+            create_type_layer,
+            create_rules_text_layer,
+            create_power_toughness_layer,
+            create_overlay_layers,
+        )
 
     def _get_window_frame_offsets(self) -> list[tuple[int, int]]:
         """

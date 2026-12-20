@@ -56,7 +56,7 @@ tools/               # standalone helper scripts (§5)
 
 1. Gather rows from every CSV, XLSX tab, and Google Sheet; skip sources missing any `REQUIRED_COLUMNS`.
 2. Key rows by `get_card_key()`.
-3. Fill blank cells on alternates from their originals.
+3. Fill blank cells on alternates from their originals, and record each card's `CARD_ART_FALLBACKS` chain (original, then frontside, recursively) for `RegularCard.find_art_path()`.
 4. Expand multi-set rows into one clone per set.
 5. Assign per-(set, category) collector indices and footer totals.
 6. Apply whitelists and the date range.
@@ -75,7 +75,7 @@ tools/               # standalone helper scripts (§5)
 art_layer → frame_layers → collector_layers → text_layers → overlay_layers
 ```
 
-`RegularCard.create_layers()` calls one `_create_*_layer` method per element (art, frames, watermark, rarity symbol, footer, mana cost, title, type, rules text, P/T, overlays), each gated by a boolean parameter so subclasses can switch it off. Layouts with extra elements override `create_layers`, call `super()`, then add their own.
+`RegularCard.create_layers()` calls one `_create_*_layer` method per element (art, frames, watermark, rarity symbol, footer, mana cost, title, type, rules text, P/T, overlays), each gated by a boolean parameter so subclasses can switch it off. A layout whose frame never has an element (e.g. a textless frame's rules text) overrides `create_layers` with the same signature and passes `False` for that parameter, with a comment saying why, rather than overriding the `_create_*_layer` method to do nothing. Layouts with extra elements override `create_layers`, call `super()`, then add their own.
 
 Each `_create_*_layer` is responsible for its own control-tag handling (`{skip}`, `{last}`, `{center}`, see [Reference §5](REFERENCE.md#directives-and-control-tags)); only colon directives are extracted centrally.
 
@@ -155,7 +155,11 @@ Standalone scripts in `tools/`, independent of the main pipeline:
 | `generate_wall_effect.py` | Generate the dungeon wall shape/effect piece set. |
 | `slide_compare_app.py` | Side-by-side slider for comparing a render against a reference image (see [Checking your output](#checking-your-output)). |
 | `build_burning_revelations_font.py` | Rebuild `fonts/burning_revelations/burning_revelations.ttf` from the glyphs traced off the real cards in `fonts/burning_revelations/glyphs/`, synthesizing the characters the cards never show. |
+| `build_dnd_module_frames.py` | Rebuild the D&D Dungeon Module frames in `images/frames/showcase/dnd/module/` (CardConjurer's SVG geometry at 2010x2814, divider raised to match the printed cards) and its solid black `holo` tab. |
+| `migrate_card_keys.py` | One-off migration for dropping Additional Title(s) from card keys: renames art under `images/art/`, reports key collisions and the Original / Transform Frontside cells to update (dry run unless `--apply`; `--undo` reverses it). |
 | `build_burning_revelations_mana_symbols.py` | Regenerate the hand-inked Burning Revelations pips in `images/mana_symbols/showcase/burning_revelations/` (run the font build first; numbers and X/Y/Z use the font). |
+
+`tools/videos/` holds showcase videos of the generator's layouts, each its own [fframes](https://fframes.studio) (Rust) project with scripts that export its assets through the generator. `tools/videos/burning_revelations/` is a Kokoro-narrated tour of the Burning Revelations frame; see its README to build it.
 
 ---
 
@@ -167,8 +171,8 @@ Standalone scripts in `tools/`, independent of the main pipeline:
 |---|---|
 | **Input sources** | CSV, XLSX (all tabs or a whitelist), and Google Sheets, merged into one pool. Header validation with per-source skipping. Excel lock-file skipping. XLSX date normalisation. Google Sheets URL→ID extraction; graceful degradation when the Google packages or credentials are absent. |
 | **Filtering & sorting** | By name (substring), set, category, spellbook, and creation-date range. Sort by date→orderer→title or orderer→date→title. `settings.json` defaults under CLI flags. |
-| **Alternates** | Descriptor / Original rows with per-field inheritance from the original. |
-| **Backsides** | Transform-Frontside rows attached to their front, with collector-field inheritance. |
+| **Alternates** | Descriptor / Original rows with per-field inheritance from the original, including its art when they have none. |
+| **Backsides** | Transform-Frontside rows attached to their front, with collector-field and art inheritance. |
 | **Multi-set** | One clone per listed set, with cross-set art and set-symbol fallback. |
 | **Spellbooks** | Per-spellbook clones with independent numbering and `SB:` footer. |
 | **Collector numbering** | Per-(set, category) indices, footer totals, `{skip}` categories. |

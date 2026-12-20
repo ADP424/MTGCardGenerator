@@ -15,6 +15,7 @@ The full spreadsheet format, frame layout tables, text markup, command-line flag
    - [Backsides](#backsides)
    - [Spellbooks](#spellbooks)
    - [Multi-set cards](#multi-set-cards)
+   - [Art fallback](#art-fallback)
 3. [The Frame(s) column in depth](#3-the-frames-column-in-depth)
    - [Masks](#masks)
    - [`{end}`](#end)
@@ -77,7 +78,7 @@ Several of these are read line-by-line or split on `{end}` depending on the layo
 
 ### Card keys and filenames
 
-Internally a card is identified by `Title - Additional Title - … - Descriptor - Spellbook` with all `{...}` markup stripped. That's what art files, **Original**, and **Transform Frontside** match on. For filenames, characters illegal on Windows are escaped (`:` → `{C}`, `/` → `{FS}`, and so on; see `cardname_to_filename` in `src/utils.py`).
+Internally a card is identified by `Title - Descriptor - Spellbook` with all `{...}` markup stripped. That's what art files, **Original**, and **Transform Frontside** match on. **Additional Title(s)** is not part of the key, so two rows with the same Title are the same card unless a **Descriptor** sets them apart (e.g. several backsides that share their front's title); if two rows end up with the same key, the later one replaces the earlier and a warning is logged. For filenames, characters illegal on Windows are escaped (`:` → `{C}`, `/` → `{FS}`, and so on; see `cardname_to_filename` in `src/utils.py`).
 
 ## 2. Card relationships and numbering
 
@@ -87,11 +88,11 @@ Internally a card is identified by `Title - Additional Title - … - Descriptor 
 
 ### Alternates
 
-A row with a **Descriptor** (or an **Original**) is an alternate version of another card. Blank cells are filled from the original's row, except Set, Artist, Overlay(s), Transform Frontside, Category, and Spellbook(s). Its key and filename become `Title - Descriptor`.
+A row with a **Descriptor** (or an **Original**) is an alternate version of another card. Blank cells are filled from the original's row, except Set, Artist, Overlay(s), Transform Frontside, Category, and Spellbook(s). Its key and filename become `Title - Descriptor`. Without an **Original**, the original is the row whose key is just the alternate's Title; use **Original** when that's not the row it should copy from (e.g. an alternate of a backside that shares its front's title). An alternate with no art file of its own uses its original's art ([§2](#art-fallback)).
 
 ### Backsides
 
-A row with **Transform Frontside** set is attached to that card and rendered with it, never on its own. It shares its front's collector number and, wherever its own cells are blank, inherits the front's Category, Rarity, Creation Date, Language, and Spellbook(s).
+A row with **Transform Frontside** set is attached to that card and rendered with it, never on its own. It shares its front's collector number and, wherever its own cells are blank, inherits the front's Category, Rarity, Creation Date, Language, and Spellbook(s). A backside with no art file of its own uses its front's art ([§2](#art-fallback)).
 
 ### Spellbooks
 
@@ -100,6 +101,10 @@ Each name in **Spellbook(s)** produces a clone with its own `SB:<name>` footer l
 ### Multi-set cards
 
 A multi-line **Set** produces one clone per set, each numbered within its own set. Art and set symbols fall back to the card's other sets when missing.
+
+### Art fallback
+
+A card looks for `images/art/<Set>/<card key>.png` in its own set, then in its other sets. If it has no art in any of them, it borrows art in this order: an alternate's original, then a backside's front, each followed by that card's own fallbacks (so an alternate of a backside ends up at the front's art if neither has its own). This means an alternate or backside only needs an art file when its art differs. `art-audit` doesn't report cards that borrow art as missing.
 
 ## 3. The Frame(s) column in depth
 
@@ -147,6 +152,12 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Modal Frontside` / `Modal Backside`, `Short Modal …` | — | **Additional Title(s)** = bottom-left type hint, **Transform Hint** = mana hint. |
 | `Split` / `Fuse` | Mana Cost ⏎ · Supertype/Type/Subtype ⏎ · Additional Title(s): second name · Rules Text: left `{end}` right (`{end}` reminder for Fuse) · Watermark / Watermark Color(s): one entry for both, or left `{end}` right | Landscape, two half-cards. A missing second type line is blank. |
 | `Token`, `Short Token`, `Tall Token`, `Textless Token` | — | Regular with a centered small-caps title; variants differ in text box height. |
+| `Magic 2015 Token`, `Textless Magic 2015 Token` | — | Token / Textless Token text layout with a gold title, for the bordered M15-era frames in `token/magic_2015/`. |
+| `Old Token` | — | Original bordered token (`old/token/`): white drop-shadowed title and type, rules text on the parchment scroll, centered artist credit. |
+| `Unglued Token` | — | Oval-art token (`showcase/token/unglued/`). Only P/T, set symbol (bottom left), and artist credit are drawn; Title, Type, and Rules Text are ignored. |
+| `Emblem` | — | Planeswalker emblem (`token/emblem`): token title, with the type line and rules box below the planeswalker symbol. |
+| `Jumpstart 2022 Token` | — | Jumpstart 2022 pack front card (`showcase/token/jumpstart_2022`): large centered title, the type cells as a centered small-caps subtitle, and Mana Cost as the pack's colors centered below. No rules text. |
+| `Marker Token`, `Initiative Token`, `Monarch Token`, `Day Night Token` | — | Designation/marker cards (`token/marker`, `token/initiative`, `token/monarch/monarch`, `token/day_night`). No type line or mana cost. The title sits in the lower bar (top bar for Day Night) and rules text is white (black for Monarch); Day Night centers its rules text. |
 | `Token Transform Frontside` / `Backside`, `Textless Token Transform …` | — | Token styling on the transform layouts. |
 | `Planeswalker` | Mana Cost: cost ⏎ ability cost ⏎ … (`+1`, `-3`, `0`) · Rules Text: one section per ability | Ability boxes sized to their text. |
 | `Saga` / `Transform Saga` | Rules Text: static text `{end}` chapter I `{end}` chapter II … | Identical consecutive chapters share a box. |
@@ -189,10 +200,12 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Pipboy` | — | Fallout Pip-Boy frame. White OCR-A title and P/T, white Neo Sans type and rules text. Put `showcase/pipboy/mask/no_screen` before the color frame to remove the screen's glass tint over the art. |
 | `Vault` | — | Vault showcase frame. Regular fonts; mana cost sits lower and further in, rules text fits `showcase/vault/mask/rules`. Frames live in `showcase/vault/`: the color frame, then optionally `legendary_crown/<color>`, `power_toughness/<color>`, and `holo/<color>` (the holo frame includes the stamp). |
 | `Woodland` | — | Bloomburrow woodland showcase frame. Regular geometry; title and type line text are white. Frames live in `showcase/woodland/`: the color frame, then optionally `multicolor_ring` (the multicolor bottom border with the holo bump), `legendary_crown/<color>`, `power_toughness/<color>`, and `holo/<color>` (the holo frame includes the stamp). `mask/pinline` and `mask/bottom_border` cut out the holo stamp's arc and body, e.g. to mix two holo colors. |
+| `Elemental` | — | Avatar: The Last Airbender elemental showcase frame. Regular geometry; title and type line text are white. Frames live in `showcase/elemental/`: the color frame, then optionally `power_toughness/<color>` and `holo/<round\|triangle\|grey_triangle>`. Icons are never chosen automatically: add the one you want as a frame, e.g. `showcase/elemental/icon/earth`. The circle left of the type line takes an element (`air`, `earth`, `fire`, `water`, `spirit`, `default`), a card type (`artifact`, `battle`, `creature`, `enchantment`, `instant`, `land`, `sorcery`, `planeswalker`, `future_planeswalker`, `multitype`) or a color (`white`, `blue`, `black`, `red`, `green`, `colorless`). `icon/lesson` and `icon/dfc_front` sit at the left end of the title bar (shift the title with `{offset:(120, 0)}` in the Title cell to clear them) and `icon/dfc_back` at its right end. |
 | `Invention` | — | Kaladesh Inventions showcase frame. Regular geometry; Matrix title, type line and P/T. Frames live in `showcase/invention/`: one color frame (`regular`, `silver`, `darksteel`, `phyrexian`, or `colored/<color>` for a colored text box border), then optionally `power_toughness/<regular\|silver\|darksteel\|phyrexian>`. Title/type text turns white on the `darksteel`/`phyrexian` frames, and P/T text on the `darksteel`/`phyrexian` P/T plates. |
 | `Textless Invention` | — | As `Textless`, with the `showcase/invention/textless/<color>` frames (`<color>` also includes `base` and `phyrexian`); Matrix fonts and black text (white on `textless/phyrexian`). |
 | `Wanted Poster` | — | Outlaws of Thunder Junction wanted poster frame. All-caps Davison Americana title, split into a large name line and a smaller subtitle line after the first comma ("Geralf, the Fleshwright" → "GERALF," / "THE FLESHWRIGHT"); put a line break in the Title to choose the split yourself, and a title with no comma or line break is centered on one line. Mana cost runs top-to-bottom down the right side of the art (up to 6 symbols) with wanted poster pips; symbols without wanted art (hybrid, phyrexian, 10+) use the standard pips. All-caps Officina type line, Decour rules text, Arial Black P/T, and black footer text. Frames live in `showcase/wanted_poster/`: the color frame, then optionally `power_toughness/<color>` and `holo/<color>`. |
 | `Burning Revelations` | — | Secret Lair Burning Revelations frame (art by Ricardo Cavolo). Everything is hand-lettered in the all-caps Burning Revelations font; spaces in the title and type line become interpuncts (`INSPIRING·OVERSEER`). Title/type text is white on the saturated frames (`blue`, `black`, `red`, `green`, `land`) and crimson on the pale ones; flavor text is upright (no italics) and tinted to match the frame, and the rules divider is a wavy ink line. Mana cost and rules text use hand-inked crimson pips (mono, 0–20, X/Y/Z, tap, two-color hybrid; anything else uses the standard pips). Frames live in `showcase/burning_revelations/`: the color frame (`white`, `blue`, `black`, `red`, `green`, `multicolor`, `artifact`, `colorless`, `land`), then optionally `legendary_crown/<color>` and `power_toughness/<color>`. These are recolored to the printed cards' crimson line art and border; the unaltered CardConjurer originals (black line art and border) live in `showcase/burning_revelations/black_border/` with the same file names and work with the same layout. |
+| `Dnd Module` | Additional Title(s): supertitle ⏎ subtitle ⏎ module code ⏎ banner | Adventures in the Forgotten Realms "Dungeon Module" frame, styled as a classic D&D module cover. All text is Souvenir. The header is centered: white supertitle (default `Dungeon Module R17`), yellow title, white subtitle (default `AN ADVENTURE FOR CHARACTER LEVELS 11-16`). A title too long for one line wraps onto two smaller lines at the most even word break; put a line break in the Title to choose the split yourself. The mana cost (no drop shadow) goes in the top-right corner, level with the supertitle, which moves left (only as far as needed) and then shrinks to make room for it. The yellow module code in the top-left corner defaults to `R17`, and the black banner on the yellow corner stripe defaults to `DUNGEONS & DRAGONS` (split over two lines the same way). Each Additional Title(s) line is one of those four texts, in that order: a missing or blank line, or one that is just `{default}`, uses the default (use `{default}` to skip past a line, since cells are trimmed), and `{skip}` leaves that text off. Each line also takes `{offset:(x, y)}` and `{last}`. White type line and top-aligned rules text; flavor text stays upright. P/T is drawn straight onto the cover (there's no P/T plate). Frames live in `showcase/dnd/module/`: the color frame (`white`, `blue`, `black`, `red`, `green`, `multicolor`, `artifact`, `colorless`, `land`), then optionally `holo` (the black tab with the holo stamp). |
 | `Breaking News` | — | Outlaws of Thunder Junction "Prosperity Post" newspaper frame (not the landscape One Set `TV News` layout). Mana cost sits in the masthead to the right of the newspaper name; long costs shrink to fit. The mana cost and rules text use breaking news pips (including two-color, colorless and generic hybrid; symbols without breaking news art, like tap and phyrexian, use the standard pips). All-caps Saloon Girl title centered in the headline bar, all-caps Saloon Girl type line and P/T, standard rules text. Frames live in `showcase/breaking_news/`: the color frame (incl. `land`), then optionally `legendary_crown/<color>`, `power_toughness/<color>`, and `holo`. |
 | `Monopoly`, `Coup`, `Demotivational Poster` | — | Mana cost relocated off the title line; themed fonts. |
 | `Chat` | Frame(s): one `chat/window` frame per window, each with `{offset:(x, y)}` · Supertype/Type/Subtype ⏎ per window · Additional Title(s): username per extra window · Rules Text: one `{end}` section per window · Watermark / Watermark Color(s): one entry for every window, or one `{end}` entry per window | Title becomes the first window's inline username, colored by its window's Watermark Color(s). The mana cost goes on the far right of the first window's title bar, in place of its rarity symbol (an `{offset}` on Mana Cost moves it and gives the first window its rarity symbol back). The rarity symbol otherwise only appears in windows with a non-blank type line. Window N's frame offset positions its rules text, type line, rarity symbol and watermark (an `{offset}` on a rules section or type line overrides it). Titles, type lines and rules sections are index-aligned: a `{skip}` entry blanks only that window's value, and missing trailing entries are blank. |
@@ -369,4 +382,4 @@ Each tab is treated like a separate sheet and must have the full header row.
 
 ### art-audit
 
-`-a art-audit` compares `images/art/<Set>/` with the spreadsheet and logs cards with no art and art with no card.
+`-a art-audit` compares `images/art/<Set>/` with the spreadsheet and logs cards with no art (counting art borrowed through the [art fallback](#art-fallback)) and art with no card.

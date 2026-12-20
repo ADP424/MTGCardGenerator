@@ -5,7 +5,6 @@ import re
 from colors import AUTO_TAG, Colors, parse_hint
 
 from constants import (
-    CARD_ADDITIONAL_TITLES,
     CARD_DESCRIPTOR,
     CARD_FRAME_LAYOUT,
     CARD_FRAMES,
@@ -38,7 +37,7 @@ def frontside_of(row: dict) -> str:
 
 
 def card_key(row: dict) -> str:
-    return get_card_key(row.get(CARD_TITLE, ""), row.get(CARD_ADDITIONAL_TITLES, ""), row.get(CARD_DESCRIPTOR, ""))
+    return get_card_key(row.get(CARD_TITLE, ""), row.get(CARD_DESCRIPTOR, ""))
 
 
 def row_by_key(lookup: dict, key: str) -> dict | None:

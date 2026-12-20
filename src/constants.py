@@ -54,6 +54,9 @@ CARD_FRAME_LAYOUT_EXTRAS = "Frame Layout Extras"
 CARD_FOOTER_LARGEST_INDEX = "Footer Largest Index"
 CARD_SPELLBOOK = "Spellbook"
 CARD_ALL_SETS = "All Sets"
+# Card keys whose art to use, in order, when a card has no art of its own (an alternate's original, a
+# backside's frontside, and so on up the chain)
+CARD_ART_FALLBACKS = "Art Fallbacks"
 
 # Columns a spreadsheet file/tab must have to be treated as card data (see
 # read_rows_from_csv/read_rows_from_xlsx in main.py)
@@ -195,6 +198,7 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     "showcase/commander_legends": (1500, 2100),
     "showcase/crystal": (1500, 2100),
     "showcase/dnd": (1500, 2100),
+    "showcase/dnd/module": (2010, 2814),
     "showcase/draconic": (2010, 2814),
     "showcase/draconic/adventure_box": (1500, 2100),
     "showcase/dragonstorm": (1500, 2100),
@@ -230,7 +234,7 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     "showcase/textless": (1500, 2100),
     "showcase/modern_horizons_2/legendary_crown": (3000, 4200),
     # TODO: showcase/mystical_archive/red.png is a stray 2693x3770 file (1.34x too big)
-    "showcase/neon": (1500, 2100),
+    "showcase/neon_dynasty": (1500, 2100),
     "showcase/ninja": (1500, 2100),
     "showcase/oilslick": (1500, 2100),
     "showcase/playtest": (1500, 2100),
@@ -253,6 +257,7 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     "showcase/textless_generic": (1500, 2100),
     "showcase/textless_snow_basics": (1500, 2100),
     "showcase/textless_zendikar": (1500, 2100),
+    "showcase/token": (1500, 2100),
     "showcase/unhinged": (1500, 2100),
     "showcase/unstable": (1500, 2100),
     "showcase/zendikar": (1500, 2100),
@@ -377,6 +382,9 @@ OFFICINA_SERIF_BLACK = "fonts/officina/officina_serif_black.ttf"
 PIXEL = "fonts/pixel/pixel_regular.ttf"
 
 SALOON_GIRL = "fonts/saloon_girl/saloon_girl.ttf"
+
+SOUVENIR_BOLD = "fonts/souvenir/souvenir_bold.otf"
+SOUVENIR_MEDIUM = "fonts/souvenir/souvenir_medium.otf"
 
 TIMES_NEW_ROMAN = "fonts/times_new_roman/times_new_roman.ttf"
 

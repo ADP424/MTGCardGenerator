@@ -72,10 +72,27 @@ LAYOUTS: dict[str, Layout] = {
     "room": Layout(ROOM, builder=build_room, two_face=True),
     "split": Layout(SPLIT, builder=build_halves, two_face=True),
     "fuse": Layout(SPLIT, builder=build_fuse, two_face=True),
-    "token": Layout(token("regular"), needs_color_hint=True),
-    "short token": Layout(token("short"), needs_color_hint=True),
-    "tall token": Layout(token("tall"), needs_color_hint=True),
-    "textless token": Layout(token("textless"), needs_color_hint=True),
+    "token": Layout(token(), needs_color_hint=True),
+    "short token": Layout(token("token/short"), needs_color_hint=True),
+    "tall token": Layout(token("token/tall"), needs_color_hint=True),
+    "textless token": Layout(token("token/textless"), needs_color_hint=True),
+    "magic 2015 token": Layout(token("token/magic_2015/regular", pt=REGULAR.pt), needs_color_hint=True),
+    "textless magic 2015 token": Layout(token("token/magic_2015/textless", pt=REGULAR.pt), needs_color_hint=True),
+    # These frames have the P/T printed on the frame itself, so there's no plate to add
+    "old token": Layout(token("old/token", pt=None), needs_color_hint=True),
+    "unglued token": Layout(token("showcase/token/unglued", pt=None), needs_color_hint=True),
+    # Single-image token frames: the same frame whatever the card's colors
+    **{
+        layout: Layout(token(), builder=lambda card, frame=frame: [frame])
+        for layout, frame in (
+            ("emblem", "token/emblem"),
+            ("marker token", "token/marker"),
+            ("initiative token", "token/initiative"),
+            ("monarch token", "token/monarch/monarch"),
+            ("day night token", "token/day_night"),
+            ("jumpstart 2022 token", "showcase/token/jumpstart_2022"),
+        )
+    },
     **{f"meld backside {section}": Layout(family, needs_color_hint=True) for section, family in MELD.items()},
     "modal frontside": Layout(MODAL_FRONT, partner_layout="modal backside"),
     "modal backside": Layout(MODAL_BACK, names_front=True, partner_layout="modal frontside"),

@@ -31,6 +31,7 @@ from constants import (
     ART_Y,
     CARD_ADDITIONAL_TITLES,
     CARD_ALL_SETS,
+    CARD_ART_FALLBACKS,
     CARD_ARTIST,
     CARD_BACKSIDES,
     CARD_CATEGORY,
@@ -99,11 +100,13 @@ from model.showcase.BreakingNews import BreakingNews
 from model.showcase.BurningRevelations import BurningRevelations
 from model.showcase.ClearTextbox import ClearTextbox
 from model.showcase.Crystal import Crystal
+from model.showcase.DndModule import DndModule
 from model.showcase.double_feature.DoubleFeature import DoubleFeature
 from model.showcase.double_feature.DoubleFeaturePlaneswalker import (
     DoubleFeaturePlaneswalker,
 )
 from model.showcase.Draconic import Draconic
+from model.showcase.Elemental import Elemental
 from model.showcase.extended.Extended import Extended
 from model.showcase.extended.ShortExtended import ShortExtended
 from model.showcase.Frameless import Frameless
@@ -148,8 +151,17 @@ from model.the_one_set.showcase.Monopoly import Monopoly
 from model.the_one_set.showcase.news.TVNews import TVNews
 from model.the_one_set.showcase.Poker import Poker
 from model.the_one_set.showcase.transparent.Transparent import Transparent
+from model.token.DayNightToken import DayNightToken
+from model.token.Emblem import Emblem
+from model.token.InitiativeToken import InitiativeToken
+from model.token.Jumpstart2022Token import Jumpstart2022Token
+from model.token.Magic2015Token import Magic2015Token
+from model.token.MarkerToken import MarkerToken
+from model.token.MonarchToken import MonarchToken
+from model.token.OldToken import OldToken
 from model.token.ShortToken import ShortToken
 from model.token.TallToken import TallToken
+from model.token.TextlessMagic2015Token import TextlessMagic2015Token
 from model.token.TextlessToken import TextlessToken
 from model.token.Token import Token
 from model.token.transform.backside.TextlessTokenTransformBackside import (
@@ -164,6 +176,7 @@ from model.token.transform.frontside.TextlessTokenTransformFrontside import (
 from model.token.transform.frontside.TokenTransformFrontside import (
     TokenTransformFrontside,
 )
+from model.token.UngluedToken import UngluedToken
 from model.transform.meld.MeldBacksideBottom import MeldBacksideBottom
 from model.transform.meld.MeldBacksideMiddle import MeldBacksideMiddle
 from model.transform.meld.MeldBacksideTop import MeldBacksideTop
@@ -547,6 +560,17 @@ def process_spreadsheets(
         "textless token": TextlessToken,
         "short token": ShortToken,
         "tall token": TallToken,
+        "magic 2015 token": Magic2015Token,
+        "textless magic 2015 token": TextlessMagic2015Token,
+        "old token": OldToken,
+        "unglued token": UngluedToken,
+        "emblem": Emblem,
+        "jumpstart 2022 token": Jumpstart2022Token,
+        # Marker Token
+        "marker token": MarkerToken,
+        "initiative token": InitiativeToken,
+        "monarch token": MonarchToken,
+        "day night token": DayNightToken,
         # Transform Token
         "token transform frontside": TokenTransformFrontside,
         "token transform backside": TokenTransformBackside,
@@ -605,7 +629,9 @@ def process_spreadsheets(
         "breaking news": BreakingNews,
         "vault": Vault,
         "woodland": Woodland,
+        "elemental": Elemental,
         "burning revelations": BurningRevelations,
+        "dnd module": DndModule,
         "invention": Invention,
         "textless invention": TextlessInvention,
         "monopoly": Monopoly,
@@ -657,12 +683,14 @@ def process_spreadsheets(
         google_credentials_path,
     ):
         card_title = values.get(CARD_TITLE, "")
-        card_additional_titles = values.get(CARD_ADDITIONAL_TITLES, "")
         card_descriptor = values.get(CARD_DESCRIPTOR, "")
-        card_key = get_card_key(card_title, card_additional_titles, card_descriptor)
+        card_key = get_card_key(card_title, card_descriptor)
 
         if len(card_title) == 0:
             continue
+
+        if card_key in raw_cards:
+            log(f"Duplicate card key '{card_key}': a later row replaces an earlier one. Give one a Descriptor.")
 
         raw_cards[card_key] = values
 
@@ -677,10 +705,10 @@ def process_spreadsheets(
     sorted_keys = get_sorted_keys()
 
     # Replace missing columns in alternate cards with copies from their originals
+    original_keys: dict[str, str] = {}
     for card_key in sorted_keys:
         card = raw_cards[card_key]
         card_title = card.get(CARD_TITLE, None)
-        card_additional_titles = card.get(CARD_ADDITIONAL_TITLES, None)
         card_descriptor = card.get(CARD_DESCRIPTOR, None)
         card_original_title = card.get(CARD_ORIGINAL, None)
 
@@ -693,9 +721,13 @@ def process_spreadsheets(
             original_card = raw_cards.get(card_original_title, None)
             if original_card is None:
                 log(f"Could not find '{card_original_title}' as an original card of an alternate.")
+            else:
+                original_keys[card_key] = card_original_title
 
         if original_card is None and len(card_descriptor) > 0:
-            original_card = raw_cards.get(get_card_key(card_title, card_additional_titles), None)
+            original_card = raw_cards.get(get_card_key(card_title), None)
+            if original_card is not None:
+                original_keys[card_key] = get_card_key(card_title)
 
         if original_card is not None:
             for key, value in card.items():
@@ -717,6 +749,22 @@ def process_spreadsheets(
         else:
             log(f"Could not find '{card_title}' as an original card of an alternate.")
 
+    # Work out whose art each card borrows when it has none of its own: an alternate's original, then a
+    # backside's frontside, each followed by its own fallbacks
+    def get_art_fallbacks(card_key: str, seen: set[str]) -> list[str]:
+        fallbacks = []
+        card = raw_cards.get(card_key, {})
+        for parent_key in (original_keys.get(card_key, ""), card.get(CARD_FRONTSIDE, "")):
+            if len(parent_key) == 0 or parent_key in seen:
+                continue
+            seen.add(parent_key)
+            fallbacks.append(parent_key)
+            fallbacks.extend(get_art_fallbacks(parent_key, seen))
+        return fallbacks
+
+    for card_key in sorted_keys:
+        raw_cards[card_key][CARD_ART_FALLBACKS] = get_art_fallbacks(card_key, {card_key})
+
     expanded_cards: dict[str, dict[str, str]] = {}
     for key in sorted_keys:
         card = raw_cards[key]
@@ -730,13 +778,12 @@ def process_spreadsheets(
             continue
 
         card_title = card.get(CARD_TITLE, "")
-        card_additional_titles = card.get(CARD_ADDITIONAL_TITLES, "")
         card_descriptor = card.get(CARD_DESCRIPTOR, "")
         for set_name in set_names:
             clone = copy.deepcopy(card)
             clone[CARD_SET] = set_name
             clone[CARD_ALL_SETS] = set_names
-            clone_key = get_card_key(card_title, card_additional_titles, card_descriptor, set_name)
+            clone_key = get_card_key(card_title, card_descriptor, set_name)
             expanded_cards[clone_key] = clone
     raw_cards = expanded_cards
 
@@ -846,12 +893,14 @@ def process_spreadsheets(
 
         key = get_card_key(
             metadata.get(CARD_TITLE, ""),
-            metadata.get(CARD_ADDITIONAL_TITLES, ""),
             metadata.get(CARD_DESCRIPTOR, ""),
         )
         card_sets[card_set][key] = subclass(metadata=metadata)
 
     def get_sorted_cards(card_set: str):
+        # Always a new list: callers delete from card_sets[card_set] while walking it
+        if sort_by is None:
+            return list(card_sets[card_set].values())
         return sorted(
             card_sets[card_set].values(),
             key=lambda card: tuple(sort[1](card.get_metadata(sort[0])) for sort in sort_by),
@@ -894,9 +943,8 @@ def process_spreadsheets(
                 log(f"Could not find '{frontside_title}' as a frontside.")
 
             card_title = card.get_metadata(CARD_TITLE)
-            card_additional_titles = card.get_metadata(CARD_ADDITIONAL_TITLES)
             card_descriptor = card.get_metadata(CARD_DESCRIPTOR)
-            card_key = get_card_key(card_title, card_additional_titles, card_descriptor)
+            card_key = get_card_key(card_title, card_descriptor)
             del card_sets[card_set][card_key]
 
     # Resolve expanded/global dungeons' cross-card {to=...}/{continues=...} targets
@@ -953,9 +1001,8 @@ def process_spreadsheets(
                     clone_metadata[CARD_INDEX] = str(spellbook_indices[spellbook_name])
 
                     card_title = card.get_metadata(CARD_TITLE)
-                    card_additional_titles = card.get_metadata(CARD_ADDITIONAL_TITLES)
                     card_descriptor = card.get_metadata(CARD_DESCRIPTOR)
-                    spellbook_key = get_card_key(card_title, card_additional_titles, card_descriptor, spellbook_name)
+                    spellbook_key = get_card_key(card_title, card_descriptor, spellbook_name)
                     new_cards[spellbook_key] = card.__class__(metadata=clone_metadata)
 
             for card in new_cards.values():
@@ -1028,7 +1075,6 @@ def _render_top_level_card(output_path: str, card: RegularCard, render_size: tup
     def render_one(c: RegularCard) -> tuple[str, str | None]:
         key = get_card_key(
             c.get_metadata(CARD_TITLE),
-            c.get_metadata(CARD_ADDITIONAL_TITLES),
             c.get_metadata(CARD_DESCRIPTOR),
             c.get_metadata(CARD_SPELLBOOK),
         )
@@ -1147,7 +1193,6 @@ def compute_tile_work_items(
                 return
             card_key = get_card_key(
                 card.get_metadata(CARD_TITLE),
-                card.get_metadata(CARD_ADDITIONAL_TITLES),
                 card.get_metadata(CARD_DESCRIPTOR),
                 card.get_metadata(CARD_SPELLBOOK),
             )
@@ -1357,9 +1402,8 @@ def capture_art(card_sets: dict[str, dict[str, RegularCard]]):
 
             def extract_card_art(card: RegularCard):
                 card_title = card.get_metadata(CARD_TITLE)
-                card_additional_titles = card.get_metadata(CARD_ADDITIONAL_TITLES)
                 card_descriptor = card.get_metadata(CARD_DESCRIPTOR)
-                card_key = get_card_key(card_title, card_additional_titles, card_descriptor)
+                card_key = get_card_key(card_title, card_descriptor)
 
                 card_frame_layout = card.get_metadata(CARD_FRAME_LAYOUT).lower()
                 for extra in FRAME_LAYOUT_EXTRAS_LIST:
@@ -1442,9 +1486,8 @@ def audit_art(card_sets: dict[str, dict[str, RegularCard]]):
 
         def check_card_art(card: RegularCard):
             card_title = card.get_metadata(CARD_TITLE)
-            card_additional_titles = card.get_metadata(CARD_ADDITIONAL_TITLES)
             card_descriptor = card.get_metadata(CARD_DESCRIPTOR)
-            card_key = get_card_key(card_title, card_additional_titles, card_descriptor)
+            card_key = get_card_key(card_title, card_descriptor)
 
             card_filename = cardname_to_filename(card_key)
             card_path = f"{art_path}/{card_filename}.png"
@@ -1454,10 +1497,10 @@ def audit_art(card_sets: dict[str, dict[str, RegularCard]]):
                 card_filenames.append(card_filename)
                 return
 
-            if not os.path.isfile(card_path):
-                log(f"No card art with filename '{card_filename}' for '{card_key}' in '{art_path}'...")
-            else:
+            if os.path.isfile(card_path):
                 card_filenames.append(card_filename)
+            elif card.find_art_path()[0] is None:
+                log(f"No card art with filename '{card_filename}' for '{card_key}' in '{art_path}'...")
 
         for card in spreadsheet.values():
             check_card_art(card)

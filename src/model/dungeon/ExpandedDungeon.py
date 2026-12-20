@@ -1,6 +1,6 @@
 from PIL import Image
 
-from constants import CARD_ADDITIONAL_TITLES, CARD_DESCRIPTOR, CARD_TITLE
+from constants import CARD_DESCRIPTOR, CARD_TITLE
 from model.dungeon.Dungeon import Dungeon
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
@@ -103,7 +103,6 @@ class ExpandedDungeon(Dungeon):
         metadata = metadata or {}
         return get_card_key(
             metadata.get(CARD_TITLE, ""),
-            metadata.get(CARD_ADDITIONAL_TITLES, ""),
             metadata.get(CARD_DESCRIPTOR, ""),
         )
 

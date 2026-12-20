@@ -112,6 +112,7 @@ class Pixel(RegularCard):
         self.RULES_TEXT_FONT_ITALICS = PIXEL
         self.RULES_TEXT_MAX_FONT_SIZE = 110
         self.RULES_TEXT_FONT_COLOR = (255, 255, 255)
+        self.RULES_TEXT_DIVIDER = None
 
         # Power & Toughness Text
         self.POWER_TOUGHNESS_X = 1600

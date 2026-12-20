@@ -1,4 +1,5 @@
-﻿import re
+﻿import os
+import re
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont
 
@@ -7,8 +8,8 @@ from constants import (
     BELEREN_BOLD,
     BELEREN_BOLD_SMALL_CAPS,
     CARD_ADD_TOTAL_TO_FOOTER,
-    CARD_ADDITIONAL_TITLES,
     CARD_ALL_SETS,
+    CARD_ART_FALLBACKS,
     CARD_ARTIST,
     CARD_CREATION_DATE,
     CARD_DESCRIPTOR,
@@ -201,6 +202,8 @@ class RegularCard:
         self.RULES_TEXT_DROP_SHADOW_RELATIVE_OFFSET = (0, 0)
         self.RULES_TEXT_DROP_SHADOW_COLOR = (0, 0, 0)
         self.RULES_TEXT_VERTICAL_ALIGNMENT = "center"
+        # The alignment each rules/flavor block starts in, before any {center}/{right}/... tag
+        self.RULES_TEXT_DEFAULT_ALIGN = "left"
 
         # Power & Toughness Text
         self.POWER_TOUGHNESS_X = 1562
@@ -552,31 +555,54 @@ class RegularCard:
             Whether to log when art isn't found for the card or not.
         """
 
-        card_title, _ = self._extract_directives(self.get_metadata(CARD_TITLE))
-        card_additional_titles, _ = self._extract_directives(self.get_metadata(CARD_ADDITIONAL_TITLES))
-        card_descriptor = self.get_metadata(CARD_DESCRIPTOR)
-        card_key = get_card_key(card_title, card_additional_titles, card_descriptor)
-        filename = cardname_to_filename(card_key)
+        card_key = self._get_art_key()
         card_set = self.get_metadata(CARD_SET)
+        art_path, tried_art_paths = self.find_art_path()
 
-        all_sets = self.get_metadata(CARD_ALL_SETS, [card_set])
-        candidate_sets = [card_set] + [set_name for set_name in all_sets if set_name != card_set]
-
-        art_image = None
-        tried_art_paths = []
-        for candidate_set in candidate_sets:
-            art_path = f"{INPUT_ART_PATH}/{candidate_set}/{filename}.png"
-            tried_art_paths.append(art_path)
-            art_image = open_image(art_path)
-            if art_image is not None:
-                if candidate_set != card_set and log_errors:
-                    log(f"No art for '{card_key}' in '{card_set}'. Falling back to art from '{candidate_set}'.")
-                break
+        art_image = open_image(art_path) if art_path is not None else None
+        if art_image is not None and art_path != tried_art_paths[0] and log_errors:
+            log(f"No art for '{card_key}' in '{card_set}'. Falling back to '{art_path}'.")
 
         if art_image is None and log_errors:
             log(f"Couldn't find art under any of: {', '.join(f"'{path}'" for path in tried_art_paths)}.")
 
         self.art_layer = Layer(art_image)
+
+    def _get_art_key(self) -> str:
+        """
+        Get the card key this card's own art file is named after (title and descriptor, no spellbook).
+        """
+
+        card_title, _ = self._extract_directives(self.get_metadata(CARD_TITLE))
+        return get_card_key(card_title, self.get_metadata(CARD_DESCRIPTOR))
+
+    def find_art_path(self) -> tuple[str | None, list[str]]:
+        """
+        Find the art file this card should use. Its own art comes first, from its own set and then its
+        other sets; failing that, the art of each card in `CARD_ART_FALLBACKS` (its original if it's an
+        alternate, its frontside if it's a backside), searched the same way.
+
+        Returns
+        -------
+        tuple[str | None, list[str]]
+            The path of the art to use (None if there's none), and every path that was considered, in order.
+        """
+
+        card_set = self.get_metadata(CARD_SET)
+        all_sets = self.get_metadata(CARD_ALL_SETS, [card_set])
+        candidate_sets = [card_set] + [set_name for set_name in all_sets if set_name != card_set]
+        candidate_keys = [self._get_art_key()] + list(self.get_metadata(CARD_ART_FALLBACKS, []))
+
+        tried_art_paths = []
+        for candidate_key in candidate_keys:
+            filename = cardname_to_filename(candidate_key)
+            for candidate_set in candidate_sets:
+                art_path = f"{INPUT_ART_PATH}/{candidate_set}/{filename}.png"
+                tried_art_paths.append(art_path)
+                if os.path.isfile(art_path):
+                    return art_path, tried_art_paths
+
+        return None, tried_art_paths
 
     def _create_frame_layers(self):
         """
@@ -2110,7 +2136,7 @@ class RegularCard:
                 for text_type, raw_text in rules_text_blocks:
                     blocks.append([])
                     target_font = italics_font if text_type == "flavor" else rules_font
-                    carried_align = "left"
+                    carried_align = self.RULES_TEXT_DEFAULT_ALIGN
                     for line in raw_text.split("\n"):
                         fragments = parse_fragments(line)
                         if fragments:
