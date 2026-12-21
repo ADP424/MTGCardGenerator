@@ -133,6 +133,7 @@ from model.showcase.Playtest import Playtest
 from model.showcase.promo.ExtendedPromo import ExtendedPromo
 from model.showcase.promo.OpenHousePromo import OpenHousePromo
 from model.showcase.promo.Promo import Promo
+from model.showcase.Samurai import Samurai
 from model.showcase.Sketch import Sketch
 from model.showcase.StainedGlass import StainedGlass
 from model.showcase.storybook.StorybookAdventure import StorybookAdventure
@@ -629,6 +630,7 @@ def process_spreadsheets(
         "breaking news": BreakingNews,
         "vault": Vault,
         "woodland": Woodland,
+        "samurai": Samurai,
         "elemental": Elemental,
         "burning revelations": BurningRevelations,
         "dnd module": DndModule,
