@@ -2640,13 +2640,6 @@ class RegularCard:
             self.POWER_TOUGHNESS_FONT, self.POWER_TOUGHNESS_FONT_SIZE
         )
 
-        image = Image.new(
-            "RGBA",
-            (self.POWER_TOUGHNESS_WIDTH, self.POWER_TOUGHNESS_HEIGHT),
-            (0, 0, 0, 0),
-        )
-        draw = ImageDraw.Draw(image)
-
         total_width = int(
             sum(
                 self._get_ucs_chunks_length(
@@ -2660,8 +2653,19 @@ class RegularCard:
         bounding_box = power_toughness_font.getbbox(text or " ")
         text_height = int(bounding_box[3] - bounding_box[1])
 
-        x_pos = (self.POWER_TOUGHNESS_WIDTH - total_width) // 2
-        y_pos = (self.POWER_TOUGHNESS_HEIGHT - text_height) // 2
+        # The P/T box only positions the text. Pad the image around it so wide or outlined text isn't clipped
+        padding = self.POWER_TOUGHNESS_FONT_SIZE + self.POWER_TOUGHNESS_OUTLINE_SIZE
+        padding_x = padding + max(total_width - self.POWER_TOUGHNESS_WIDTH, 0)
+        padding_y = padding
+        image = Image.new(
+            "RGBA",
+            (self.POWER_TOUGHNESS_WIDTH + 2 * padding_x, self.POWER_TOUGHNESS_HEIGHT + 2 * padding_y),
+            (0, 0, 0, 0),
+        )
+        draw = ImageDraw.Draw(image)
+
+        x_pos = padding_x + (self.POWER_TOUGHNESS_WIDTH - total_width) // 2
+        y_pos = padding_y + (self.POWER_TOUGHNESS_HEIGHT - text_height) // 2
 
         for seg_text, color in segments:
             self._draw_ucs_chunks(
@@ -2686,7 +2690,15 @@ class RegularCard:
         image = add_drop_shadow(image, drop_shadow_offset, self.POWER_TOUGHNESS_DROP_SHADOW_COLOR)
 
         layers = self.text_layers if not overlay else self.overlay_layers
-        layers.append(Layer(image, (self.POWER_TOUGHNESS_X + offset_x, self.POWER_TOUGHNESS_Y + offset_y)))
+        layers.append(
+            Layer(
+                image,
+                (
+                    self.POWER_TOUGHNESS_X + offset_x - padding_x,
+                    self.POWER_TOUGHNESS_Y + offset_y - padding_y,
+                ),
+            )
+        )
 
     def _create_overlay_layers(self):
         """

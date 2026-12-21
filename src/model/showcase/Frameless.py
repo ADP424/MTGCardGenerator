@@ -82,9 +82,9 @@ class Frameless(RegularCard):
         self.RULES_TEXT_VERTICAL_ALIGNMENT = "top"
 
         # Power & Toughness Text
-        self.POWER_TOUGHNESS_X = 1644
+        self.POWER_TOUGHNESS_X = 1598
         self.POWER_TOUGHNESS_Y = 2468
-        self.POWER_TOUGHNESS_WIDTH = 154
+        self.POWER_TOUGHNESS_WIDTH = 246
         self.POWER_TOUGHNESS_HEIGHT = 114
         self.POWER_TOUGHNESS_FONT_SIZE = 113
         self.POWER_TOUGHNESS_FONT_COLOR = (255, 255, 255)
@@ -92,6 +92,8 @@ class Frameless(RegularCard):
 
         # Other
         self.RULES_TEXT_DIVIDER = LIGHT_RULES_DIVIDING_LINE
+        self.HOLO_STAMP_X = 891
+        self.HOLO_STAMP_Y = 2546
 
     def create_layers(
         self,

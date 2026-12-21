@@ -185,7 +185,7 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Short Neon Dynasty` | — | As `Neon Dynasty`, but the rules text box is shorter. |
 | `Double Feature` | — | Regular geometry; title, type, rules, and P/T text are all white. Frames live in `showcase/double_feature/`: the color frame (or `land/<color>`), then optionally `holo/<color>`, `legendary_crown/<color>`, and `power_toughness/<color>`. |
 | `Double Feature Planeswalker` | As `Planeswalker` | Identical to `Planeswalker`, but the title, type, and mana cost text are white (loyalty and ability costs already are) and the ability boxes use the solid backgrounds. |
-| `Frameless` | — | No frame art but a footer bar; all text white and outlined; rules text starts at the top of its box instead of being vertically centered. |
+| `Frameless` | — | No frame art but a footer bar; all text white and outlined; rules text starts at the top of its box instead of being vertically centered. Frames live in `showcase/frameless/`: `border`, then optionally `holo/<round\|triangle>` (the holo stamp with its black surround). For a flat grey stamp, add `holo/grey_round` or `holo/grey_triangle` after the matching holo. |
 | `Textless` | — | No rules text or watermark; white title/type/P-T text; type line and set symbol moved 711px lower. |
 | `Textless Magic Fest 2025` | — | As `Textless`, but with no type line or set symbol, and black P/T text. |
 | `Japan` | — | Outlined white text, lower type line. |

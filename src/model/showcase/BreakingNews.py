@@ -241,9 +241,11 @@ class BreakingNews(RegularCard):
         ink = layer.image.getchannel("A").getbbox()
         if ink is None:
             return
+        _, directives = self._extract_directives(raw_power_toughness)
+        offset_x, offset_y = self._get_directive_offset(directives)
         layer.position = (
-            layer.position[0] + (self.POWER_TOUGHNESS_WIDTH - (ink[0] + ink[2])) // 2,
-            layer.position[1] + (self.POWER_TOUGHNESS_HEIGHT - (ink[1] + ink[3])) // 2,
+            self.POWER_TOUGHNESS_X + offset_x + (self.POWER_TOUGHNESS_WIDTH - (ink[0] + ink[2])) // 2,
+            self.POWER_TOUGHNESS_Y + offset_y + (self.POWER_TOUGHNESS_HEIGHT - (ink[1] + ink[3])) // 2,
         )
 
     def _create_rarity_symbol_layer(self):
