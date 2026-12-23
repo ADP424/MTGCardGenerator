@@ -194,8 +194,8 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     # Showcase
     "showcase/amonkhet_invocation": (1500, 2100),
     "showcase/art_deco": (1500, 2100),
-    # TODO: showcase/borderless/mask_no_border.png is a stray 2010x2814 file
     "showcase/borderless": (1500, 2100),
+    "showcase/borderless/mask": (2010, 2814),
     "showcase/clear_textbox": (2010, 2814),
     "showcase/commander_legends": (1500, 2100),
     "showcase/crystal": (1500, 2100),
@@ -251,8 +251,9 @@ FRAME_DIRECTORY_BASE_SIZES: dict[str, tuple[int, int]] = {
     "showcase/skyscraper": (1500, 2100),
     "showcase/stained_glass": (1500, 2100),
     "showcase/storybook": (1500, 2100),
-    "showcase/storybook/multiverse_legends/adventure": (2010, 2814),
-    "showcase/storybook/multiverse_legends/legendary_crown": (2010, 2814),
+    "showcase/storybook/adventure": (2010, 2814),
+    "showcase/storybook/adventure/alternate": (1500, 2100),
+    "showcase/storybook/legendary_crown": (2010, 2814),
     "showcase/tardis": (1500, 2100),
     "showcase/textless_2022": (1500, 2100),
     "showcase/textless_basics": (1500, 2100),

@@ -96,6 +96,7 @@ from model.regular.RegularSplitRulesText import RegularSplitRulesText
 from model.room.Room import Room
 from model.saga.Saga import Saga
 from model.saga.TransformSaga import TransformSaga
+from model.showcase.Borderless import Borderless
 from model.showcase.BreakingNews import BreakingNews
 from model.showcase.BurningRevelations import BurningRevelations
 from model.showcase.ClearTextbox import ClearTextbox
@@ -136,7 +137,11 @@ from model.showcase.promo.Promo import Promo
 from model.showcase.Samurai import Samurai
 from model.showcase.Sketch import Sketch
 from model.showcase.StainedGlass import StainedGlass
+from model.showcase.storybook.Storybook import Storybook
 from model.showcase.storybook.StorybookAdventure import StorybookAdventure
+from model.showcase.storybook.StorybookAdventureMultiverseLegends import (
+    StorybookAdventureMultiverseLegends,
+)
 from model.showcase.textless.MagicFest2025 import MagicFest2025
 from model.showcase.textless.Textless import Textless
 from model.showcase.Vault import Vault
@@ -679,6 +684,7 @@ def process_spreadsheets(
         "short neon dynasty": ShortNeonDynasty,
         "double feature": DoubleFeature,
         "double feature planeswalker": DoubleFeaturePlaneswalker,
+        "borderless": Borderless,
         "frameless": Frameless,
         "textless": Textless,
         "textless magic fest 2025": MagicFest2025,
@@ -695,7 +701,9 @@ def process_spreadsheets(
         "lotr ring": RingLOTR,
         "lotr scroll": ScrollLOTR,
         # Showcase Storybook
+        "storybook": Storybook,
         "storybook adventure": StorybookAdventure,
+        "storybook adventure multiverse legends": StorybookAdventureMultiverseLegends,
     }
 
     if oldest_date is None:

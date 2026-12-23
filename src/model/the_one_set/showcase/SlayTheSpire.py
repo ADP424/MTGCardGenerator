@@ -14,7 +14,6 @@ from constants import (
     CARD_TYPES,
     KREON,
     KREON_BOLD,
-    LIGHT_RULES_DIVIDING_LINE,
     SLAY_THE_SPIRE_MANA_COST_ORBS,
     SLAY_THE_SPIRE_SYMBOL_PLACEHOLDER_KEY,
     SLAY_THE_SPIRE_TYPE_PLAQUES,
@@ -161,7 +160,7 @@ class SlayTheSpire(RegularCard):
         self.RULES_TEXT_FONT_ITALICS = BITTER_ITALICS
         self.RULES_TEXT_MAX_FONT_SIZE = 104
         self.RULES_TEXT_FONT_COLOR = CREAM
-        self.RULES_TEXT_DIVIDER = LIGHT_RULES_DIVIDING_LINE
+        self.RULES_TEXT_DIVIDER = None  # no line between the rules text and the flavor text
 
         # Power & Toughness Text
         self.POWER_TOUGHNESS_FONT = KREON_BOLD

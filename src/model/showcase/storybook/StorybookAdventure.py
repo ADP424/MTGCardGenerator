@@ -13,7 +13,9 @@ from model.regular.RegularCard import RegularCard
 class StorybookAdventure(Adventure):
     """
     A layered image representing a storybook showcase adventure card and all the collection info on it,
-    with all relevant card metadata.
+    with all relevant card metadata. Laid out for the Throne of Eldraine storybook frames in
+    `showcase/storybook/adventure/alternate/`, whose leaf ornaments push the title and type line inwards;
+    `StorybookAdventureMultiverseLegends` lays out the Multiverse Legends frames in `showcase/storybook/adventure/`.
 
     Attributes
     ----------
@@ -71,6 +73,7 @@ class StorybookAdventure(Adventure):
         # Type Text
         self.TYPE_X = 424
         self.TYPE_WIDTH = 1180
+        self.PRIMARY_TYPE_TEXT_ALIGN = "center"
 
         # Right Rules Text Box
         self.RULES_BOX_X = 1028
@@ -150,9 +153,10 @@ class StorybookAdventure(Adventure):
         self.set_metadata(CARD_SUPERTYPES, primary_supertype)
         self.set_metadata(CARD_TYPES, primary_type)
         self.set_metadata(CARD_SUBTYPES, primary_subtype)
-        self.TYPE_TEXT_ALIGN = "center"
+        full_type_text_align = self.TYPE_TEXT_ALIGN
+        self.TYPE_TEXT_ALIGN = self.PRIMARY_TYPE_TEXT_ALIGN
         RegularCard._create_type_layer(self)
-        self.TYPE_TEXT_ALIGN = "left"
+        self.TYPE_TEXT_ALIGN = full_type_text_align
 
         full_type_drop_shadow_offset = self.TYPE_TEXT_DROP_SHADOW_RELATIVE_OFFSET
 

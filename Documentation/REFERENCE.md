@@ -185,6 +185,7 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Short Neon Dynasty` | — | As `Neon Dynasty`, but the rules text box is shorter. |
 | `Double Feature` | — | Regular geometry; title, type, rules, and P/T text are all white. Frames live in `showcase/double_feature/`: the color frame (or `land/<color>`), then optionally `holo/<color>`, `legendary_crown/<color>`, and `power_toughness/<color>`. |
 | `Double Feature Planeswalker` | As `Planeswalker` | Identical to `Planeswalker`, but the title, type, and mana cost text are white (loyalty and ability costs already are) and the ability boxes use the solid backgrounds. |
+| `Borderless` | — | Borderless showcase frame: full-bleed art behind translucent title bar, type bar and text box. Regular title, type, mana cost, set symbol and P/T positions; rules text fits the slightly smaller text box. All text is white, and the title, type and P/T text have a thin black outline. Use art that fills the whole card. Frames live in `showcase/borderless/`: the color frame (`white`, `blue`, `black`, `red`, `green`, `multicolor`, `artifact`, `colorless`, `land`), then optionally `power_toughness/<color>` (also `vehicle`). The color frames have a black bottom border with rounded corners; put `showcase/borderless/mask/no_border` before the color frame to remove it so the art runs to the bottom edge. |
 | `Frameless` | — | No frame art but a footer bar; all text white and outlined; rules text starts at the top of its box instead of being vertically centered. Frames live in `showcase/frameless/`: `border`, then optionally `holo/<round\|triangle>` (the holo stamp with its black surround). For a flat grey stamp, add `holo/grey_round` or `holo/grey_triangle` after the matching holo. |
 | `Textless` | — | No rules text or watermark; white title/type/P-T text; type line and set symbol moved 711px lower. |
 | `Textless Magic Fest 2025` | — | As `Textless`, but with no type line or set symbol, and black P/T text. |
@@ -219,7 +220,9 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Full Art Basic THB` / `SNC` | — | Type line at the bottom; SNC draws the subtype separately on the right. |
 | `LOTR Ring` | — | Regular geometry with white title, type, and P/T text. |
 | `LOTR Scroll` | — | Regular geometry with a narrower set symbol. |
-| `Storybook Adventure` | As `Adventure` | Adventure geometry for the storybook frame. |
+| `Storybook` | — | Multiverse Legends storybook frame for non-adventure cards: regular title and type line positions, with one rules box spanning both pages of the book. Frames live in `showcase/storybook/`: the color frame, then optionally `legendary_crown/<color>` and `power_toughness/<color>`. |
+| `Storybook Adventure Multiverse Legends` | As `Adventure` | Multiverse Legends storybook adventure frame: regular title and type line positions, with the adventure on the left page and the main rules text on the right. Frames live in `showcase/storybook/adventure/` (color frames and `mask/`), plus the shared `showcase/storybook/legendary_crown/<color>` and `showcase/storybook/power_toughness/<color>`. |
+| `Storybook Adventure` | As `Adventure` | Throne of Eldraine storybook adventure frame, in `showcase/storybook/adventure/alternate/`: the color frame (incl. `colorless`), then optionally `legendary_crown/<color>` and `power_toughness/<color>` from the same folder. The title and the centered main type line sit further in to clear the frame's leaf ornaments. |
 
 ### Dungeon layouts
 
