@@ -147,10 +147,23 @@ from model.split.fuse.Fuse import Fuse
 from model.split.Split import Split
 from model.the_one_set.showcase.Chat import Chat
 from model.the_one_set.showcase.Coup import Coup
+from model.the_one_set.showcase.Lorcana import Lorcana
 from model.the_one_set.showcase.meme.DemotivationalPoster import DemotivationalPoster
 from model.the_one_set.showcase.Monopoly import Monopoly
 from model.the_one_set.showcase.news.TVNews import TVNews
 from model.the_one_set.showcase.Poker import Poker
+from model.the_one_set.showcase.SlayTheSpire import (
+    SlayTheSpire,
+    SlayTheSpireAttack,
+    SlayTheSpireAttackTransformFrontside,
+    SlayTheSpirePower,
+    SlayTheSpirePowerTransformFrontside,
+    SlayTheSpireQuest,
+    SlayTheSpireQuestTransformFrontside,
+    SlayTheSpireSkill,
+    SlayTheSpireSkillTransformFrontside,
+    SlayTheSpireTransformFrontside,
+)
 from model.the_one_set.showcase.transparent.Transparent import Transparent
 from model.token.DayNightToken import DayNightToken
 from model.token.Emblem import Emblem
@@ -631,6 +644,22 @@ def process_spreadsheets(
         "vault": Vault,
         "woodland": Woodland,
         "samurai": Samurai,
+        "lorcana": Lorcana,
+        "slay the spire": SlayTheSpire,
+        "slay the spire transform frontside": SlayTheSpireTransformFrontside,
+        "slay the spire transform backside": SlayTheSpire,
+        "slay the spire attack": SlayTheSpireAttack,
+        "slay the spire attack transform frontside": SlayTheSpireAttackTransformFrontside,
+        "slay the spire attack transform backside": SlayTheSpireAttack,
+        "slay the spire skill": SlayTheSpireSkill,
+        "slay the spire skill transform frontside": SlayTheSpireSkillTransformFrontside,
+        "slay the spire skill transform backside": SlayTheSpireSkill,
+        "slay the spire power": SlayTheSpirePower,
+        "slay the spire power transform frontside": SlayTheSpirePowerTransformFrontside,
+        "slay the spire power transform backside": SlayTheSpirePower,
+        "slay the spire quest": SlayTheSpireQuest,
+        "slay the spire quest transform frontside": SlayTheSpireQuestTransformFrontside,
+        "slay the spire quest transform backside": SlayTheSpireQuest,
         "elemental": Elemental,
         "burning revelations": BurningRevelations,
         "dnd module": DndModule,

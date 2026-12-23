@@ -33,6 +33,3 @@ credentials/*
 # claude
 .claude
 CLAUDE.md
-
-# Other
-tools/videos/

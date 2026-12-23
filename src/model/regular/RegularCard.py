@@ -170,6 +170,7 @@ class RegularCard:
         self.TYPE_FONT = BELEREN_BOLD
         self.TYPE_FONT_COLOR = (0, 0, 0)
         self.TYPE_TEXT_ALIGN = "left"
+        self.TYPE_SUBTYPE_SEPARATOR = " — "
         self.TYPE_TEXT_OUTLINE_RELATIVE_SIZE = 0
         self.TYPE_TEXT_OUTLINE_COLOR = (0, 0, 0)
         self.TYPE_TEXT_DROP_SHADOW_RELATIVE_OFFSET = (0, 0)
@@ -1611,7 +1612,7 @@ class RegularCard:
         first_part = f"{replace_ticks(supertypes)} {replace_ticks(types)}"
         second_part = replace_ticks(subtypes)
         if len(second_part) > 0:
-            text = " — ".join((first_part, second_part)).strip()
+            text = self.TYPE_SUBTYPE_SEPARATOR.join((first_part, second_part)).strip()
         else:
             text = first_part.strip()
 
@@ -1976,8 +1977,23 @@ class RegularCard:
             indent = 0
             draw_text = True
 
-            def go_to_newline():
+            # Where the current run of unspaced text and symbols starts, so it can be moved to the next line as one word
+            word_start = 0
+            word_start_width = 0
+
+            def mark_word_start():
+                nonlocal word_start, word_start_width
+                word_start, word_start_width = len(curr_fragment), curr_width
+
+            def go_to_newline(connected_width: int | None = None):
+                """
+                Start a new line. If `connected_width` (the width of the piece about to be added) is given,
+                bring the unspaced run it's attached to along with it, unless they can't fit on one line.
+                """
                 nonlocal curr_fragment, curr_width, curr_line_width, curr_align
+                old_fragment = curr_fragment
+                run_width = curr_width - word_start_width
+                has_text_before_run = word_start_width > indent
                 if curr_fragment:
                     lines.append((curr_align, curr_fragment))
                 curr_fragment, curr_width = [], indent
@@ -1986,6 +2002,16 @@ class RegularCard:
                 curr_line_width = get_line_max_width(curr_align)
                 if indent > 0:
                     curr_fragment.append(("indent", indent, curr_font, curr_y_offset, curr_bold))
+                run_start = word_start
+                mark_word_start()
+                if (
+                    connected_width is not None
+                    and has_text_before_run
+                    and curr_width + run_width + connected_width <= curr_line_width
+                ):
+                    curr_fragment += old_fragment[run_start:]
+                    del old_fragment[run_start:]
+                    curr_width += run_width
 
             for kind, value in frags:
                 if kind == "format":
@@ -2033,7 +2059,7 @@ class RegularCard:
                         continue
                     width, _, _ = self._get_symbol_metrics(value, curr_font, font_size)
                     if curr_fragment and curr_width + width > curr_line_width:
-                        go_to_newline()
+                        go_to_newline(None if curr_nobreak else width)
                     curr_fragment.append(("symbol", value, curr_font, curr_y_offset, curr_bold))
                     curr_width += width + self.RULES_TEXT_MANA_SYMBOL_SPACING
                 elif kind == "bullet":
@@ -2042,10 +2068,12 @@ class RegularCard:
                     curr_fragment.append((draw_kind, f"{value} ", curr_font, curr_y_offset, curr_bold))
                     curr_width += bullet_width
                     indent = bullet_width
+                    mark_word_start()
                 elif kind == "dice":
                     dice_section_width = self._get_rules_text_fragment_length(f"{value} | ", curr_font, curr_bold)
                     curr_fragment.append(("dice", value, curr_font, curr_y_offset, curr_bold))
                     curr_width += dice_section_width
+                    mark_word_start()
                 elif kind == "spacing":
                     draw_text = False if value == "start" else True
                 elif kind == "text":
@@ -2062,6 +2090,7 @@ class RegularCard:
                                 continue
                             curr_fragment.append((draw_kind, word, curr_font, curr_y_offset, curr_bold))
                             curr_width += width
+                            mark_word_start()
                         else:
                             fits_remaining_width = not curr_fragment or curr_width + width <= curr_line_width
                             if curr_nobreak and not fits_remaining_width:
@@ -2074,7 +2103,7 @@ class RegularCard:
                                 continue
 
                             if not fits_remaining_width:
-                                go_to_newline()
+                                go_to_newline(width)
                             if width > curr_line_width:
                                 for char in word:
                                     char_width = width = self._get_rules_text_fragment_length(
