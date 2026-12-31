@@ -5,18 +5,24 @@ from constants import (
     CARD_FRAME_LAYOUT_EXTRAS,
     CARD_MANA_COST,
     CARD_RULES_TEXT,
-    PLANESWALKER_ABILITY_BODY_EVEN,
-    PLANESWALKER_ABILITY_BODY_ODD,
-    PLANESWALKER_ABILITY_COST_BORDER_NEGATIVE,
-    PLANESWALKER_ABILITY_COST_BORDER_NEUTRAL,
-    PLANESWALKER_ABILITY_COST_BORDER_POSITIVE,
-    PLANESWALKER_ABILITY_TOP_EVEN,
-    PLANESWALKER_ABILITY_TOP_ODD,
+    FRAMES_PATH,
 )
 from log import log
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import draw_text, load_font, paste_image
+from model.Symbol import Symbol
+from utils import LazyImage, draw_text, load_font, paste_image
+
+# Planeswalker Abilities
+PLANESWALKER_ABILITY_BODY_EVEN = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/body/even.png"))
+PLANESWALKER_ABILITY_BODY_ODD = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/body/odd.png"))
+PLANESWALKER_ABILITY_TOP_EVEN = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/top/even.png"))
+PLANESWALKER_ABILITY_TOP_ODD = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/top/odd.png"))
+
+# Planeswalker Ability Cost Borders
+PLANESWALKER_ABILITY_COST_BORDER_POSITIVE = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/cost/positive.png"))
+PLANESWALKER_ABILITY_COST_BORDER_NEGATIVE = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/cost/negative.png"))
+PLANESWALKER_ABILITY_COST_BORDER_NEUTRAL = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/cost/neutral.png"))
 
 
 class Planeswalker(RegularCard):
@@ -50,6 +56,12 @@ class Planeswalker(RegularCard):
     overlay_layers : list[Layer], optional
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
+
+    # Symbols
+    ABILITY_BODY_EVEN = PLANESWALKER_ABILITY_BODY_EVEN
+    ABILITY_BODY_ODD = PLANESWALKER_ABILITY_BODY_ODD
+    ABILITY_TOP_EVEN = PLANESWALKER_ABILITY_TOP_EVEN
+    ABILITY_TOP_ODD = PLANESWALKER_ABILITY_TOP_ODD
 
     def __init__(
         self,
@@ -110,12 +122,6 @@ class Planeswalker(RegularCard):
         self.ABILITY_TEXT_MARGIN = 27
         self.ABILITY_COST_FONT_SIZE = 80
         self.ABILITY_COST_FONT_COLOR = (255, 255, 255)
-
-        # Planeswalker Ability Backgrounds
-        self.ABILITY_BODY_EVEN = PLANESWALKER_ABILITY_BODY_EVEN
-        self.ABILITY_BODY_ODD = PLANESWALKER_ABILITY_BODY_ODD
-        self.ABILITY_TOP_EVEN = PLANESWALKER_ABILITY_TOP_EVEN
-        self.ABILITY_TOP_ODD = PLANESWALKER_ABILITY_TOP_ODD
 
         # Power & Toughness Text
         self.POWER_TOUGHNESS_X = 1609

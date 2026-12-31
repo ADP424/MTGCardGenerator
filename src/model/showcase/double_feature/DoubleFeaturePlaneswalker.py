@@ -1,12 +1,14 @@
-from constants import (
-    PLANESWALKER_ABILITY_BODY_SOLID_EVEN,
-    PLANESWALKER_ABILITY_BODY_SOLID_ODD,
-    PLANESWALKER_ABILITY_TOP_SOLID_EVEN,
-    PLANESWALKER_ABILITY_TOP_SOLID_ODD,
-)
+from constants import FRAMES_PATH
 from model.Layer import Layer
 from model.planeswalker.Planeswalker import Planeswalker
 from model.regular.RegularCard import RegularCard
+from model.Symbol import Symbol
+from utils import LazyImage
+
+PLANESWALKER_ABILITY_BODY_SOLID_EVEN = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/body/solid/even.png"))
+PLANESWALKER_ABILITY_BODY_SOLID_ODD = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/body/solid/odd.png"))
+PLANESWALKER_ABILITY_TOP_SOLID_EVEN = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/top/solid/even.png"))
+PLANESWALKER_ABILITY_TOP_SOLID_ODD = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/top/solid/odd.png"))
 
 
 class DoubleFeaturePlaneswalker(Planeswalker):
@@ -41,6 +43,12 @@ class DoubleFeaturePlaneswalker(Planeswalker):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    ABILITY_BODY_EVEN = PLANESWALKER_ABILITY_BODY_SOLID_EVEN
+    ABILITY_BODY_ODD = PLANESWALKER_ABILITY_BODY_SOLID_ODD
+    ABILITY_TOP_EVEN = PLANESWALKER_ABILITY_TOP_SOLID_EVEN
+    ABILITY_TOP_ODD = PLANESWALKER_ABILITY_TOP_SOLID_ODD
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -67,9 +75,3 @@ class DoubleFeaturePlaneswalker(Planeswalker):
 
         # Type Text
         self.TYPE_FONT_COLOR = (255, 255, 255)
-
-        # Planeswalker Ability Backgrounds
-        self.ABILITY_BODY_EVEN = PLANESWALKER_ABILITY_BODY_SOLID_EVEN
-        self.ABILITY_BODY_ODD = PLANESWALKER_ABILITY_BODY_SOLID_ODD
-        self.ABILITY_TOP_EVEN = PLANESWALKER_ABILITY_TOP_SOLID_EVEN
-        self.ABILITY_TOP_ODD = PLANESWALKER_ABILITY_TOP_SOLID_ODD

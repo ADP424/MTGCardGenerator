@@ -35,6 +35,9 @@ class Frameless(RegularCard):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    RULES_TEXT_DIVIDER = LIGHT_RULES_DIVIDING_LINE
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -91,7 +94,6 @@ class Frameless(RegularCard):
         self.POWER_TOUGHNESS_OUTLINE_SIZE = 11
 
         # Other
-        self.RULES_TEXT_DIVIDER = LIGHT_RULES_DIVIDING_LINE
         self.HOLO_STAMP_X = 891
         self.HOLO_STAMP_Y = 2546
 

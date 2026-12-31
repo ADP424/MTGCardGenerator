@@ -7,14 +7,17 @@ from constants import (
     CARD_MANA_COST,
     CARD_RULES_TEXT,
     CARD_TITLE,
-    CLASS_HEADER,
+    FRAMES_PATH,
     MPLANTIN,
     SYMBOL_PLACEHOLDER_KEY,
 )
 from log import log
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import draw_text, load_font
+from model.Symbol import Symbol
+from utils import LazyImage, draw_text, load_font
+
+CLASS_HEADER = Symbol(LazyImage(f"{FRAMES_PATH}/class/header.png"))
 
 
 class Class(RegularCard):

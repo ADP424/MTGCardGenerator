@@ -37,7 +37,7 @@ Project layout, how a render works, adding a new frame layout, coding convention
 ```
 src/
 ├── main.py          # CLI, spreadsheet ingestion, card pipeline, the four actions
-├── constants.py     # Column names, paths, fonts, frame base sizes, symbol tables, regexes
+├── constants.py     # Shared constants: column names, paths, fonts, frame base sizes, standard symbols, regexes
 ├── utils.py         # Image/text/geometry helpers with no card knowledge
 ├── log.py           # Indented logger writing to log.txt
 └── model/
@@ -100,11 +100,12 @@ Each `_create_*_layer` is responsible for its own control-tag handling (`{skip}`
 ### Steps
 
 1. Create `src/model/<family>/<Name>.py`, subclassing `RegularCard` or a closer relative.
-2. In `__init__`, call `super().__init__(...)` with the same six arguments, then override the `UPPER_CASE` geometry constants you need (all in card pixel space). Set a coordinate to `float("inf")` to disable collision checks against it.
+2. In `__init__`, call `super().__init__(...)` with the same six arguments, then override the `UPPER_CASE` geometry constants you need (all in card pixel space). Set a coordinate to `float("inf")` to disable collision checks against it. Symbols and symbol tables (`MANA_SYMBOL_KEY`, `RULES_TEXT_DIVIDER`, etc.) are overridden as class attributes instead, above `__init__`.
 3. Override only the `_create_*_layer` methods whose *structure* differs.
 4. Register it in `layout_to_subclass` in `main.py`.
 5. Copy the class docstring block from an existing layout, they're deliberately identical.
 6. Add a row to the layout table in [Reference §4](REFERENCE.md#4-frame-layouts), including which cells it reads as multi-line.
+7. If the layout uses exactly the same frames as an existing one, don't copy them. Add its name to `FRAME_DIRECTORY_ALIASES` in `constants.py` and to the table in [Reference §3](REFERENCE.md#shared-frames).
 
 ### Multi-section layouts
 
@@ -125,8 +126,9 @@ For art above part of the frame, rotated frames, or similar, override `render_ca
 - Numpy-style docstrings with Parameters/Returns on every method; geometry constants grouped under `#` headers.
 - Report problems with `log()` and keep going. A single broken card must never abort the batch.
 - Card-agnostic helpers go in `utils.py`; anything that knows about cards goes on a model class.
-- `constants.py` is imported once per worker process, so keep it cheap. Its symbol images are `LazyImage`s, only opened when first used.
-- Cards are pickled to reach a worker. `RegularCard.__getstate__` sends symbols and symbol tables from `constants.py` by name, so assign them to attributes directly rather than copying them.
+- Define a constant in the layout's own file if only that layout and its subclasses use it. `constants.py` is for values that unrelated files share, plus every spreadsheet column, path, and font.
+- `constants.py` and the layout files are imported once per worker process, so keep their module-level code cheap. Symbol images are `LazyImage`s, only opened when first used.
+- Cards are pickled to reach a worker. Set symbols and symbol tables as class attributes, not in `__init__`, so they aren't copied with every card.
 - `load_font` returns shared, cached fonts. Never modify one.
 - Worker results cross the `ProcessPoolExecutor` boundary as `NamedTuple`s and are logged on the main process so output stays ordered.
 - Python 3.12+ is assumed.
@@ -213,7 +215,7 @@ Standalone scripts in `tools/`, independent of the main pipeline:
 - **Mismatched frame sizes** in several directories, each flagged with a `# TODO` in `FRAME_DIRECTORY_BASE_SIZES` in `src/constants.py`.
 - **Frame families with no layout class**: any directory under `images/frames/` whose family isn't in [Reference §4](REFERENCE.md#4-frame-layouts) (most of `custom/`, roughly forty `showcase/` families, and older shapes like `attraction`, `vanguard`, `planechase`, `flip`, `mutate`, `aftermath`, `prototype`, `station`, `spree`) is only usable as a `Regular` backdrop and will often misalign.
 - **Incomplete showcase symbol sets**: Future Shifted, Playtest, Pixel, Wanted Poster, Breaking News, and Japanese Mystical Archive each lack part of the standard set and fall back to default art.
-- **Unwired symbol directories**: several `images/mana_symbols/showcase/*` folders and `mana_symbols/purple` have art but no dict in `constants.py`.
+- **Unwired symbol directories**: several `images/mana_symbols/showcase/*` folders and `mana_symbols/purple` have art but no symbol table.
 - **Unreferenced images** in `images/collector_info/`, `images/other/`, `images/mana_symbols/`, and `images/frames/old/icons/`.
 - **Working files in the asset tree**: `.kra` files and `.png~` backups in several folders.
 

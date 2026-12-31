@@ -14,11 +14,6 @@ from typing import Callable, NamedTuple
 from PIL import Image
 
 from constants import (
-    ACTIONS,
-    ART_HEIGHT,
-    ART_WIDTH,
-    ART_X,
-    ART_Y,
     CARD_ADDITIONAL_TITLES,
     CARD_ALL_SETS,
     CARD_ART_FALLBACKS,
@@ -41,17 +36,12 @@ from constants import (
     CARD_SET,
     CARD_SPELLBOOK,
     CARD_SPELLBOOKS,
-    CARD_TILE_HEIGHT,
-    CARD_TILE_WIDTH,
     CARD_TITLE,
-    DEFAULT_COMPRESSION_LEVEL,
     FRAME_LAYOUT_EXTRAS_LIST,
     GOOGLE_CREDENTIALS_PATH,
     INPUT_ART_PATH,
     INPUT_CARDS_PATH,
     INPUT_SPREADSHEETS_PATH,
-    MAX_TILING_HEIGHT,
-    MAX_TILING_WIDTH,
     OUTPUT_ART_PATH,
     OUTPUT_CARDS_PATH,
     OUTPUT_TILES_PATH,
@@ -62,6 +52,7 @@ from log import decrease_log_indent, increase_log_indent, log, reset_log
 from model.adventure.Adventure import Adventure
 from model.battle.Battle import Battle
 from model.battle.TransformBattle import TransformBattle
+from model.case.Case import Case
 from model.class_.Class import Class
 from model.conspiracy.Conspiracy import Conspiracy
 from model.custom.Neon import Neon
@@ -201,6 +192,39 @@ from utils import (
     str_to_datetime,
     str_to_int,
 )
+
+ACTIONS = ["render", "tile", "art-extract", "art-audit"]
+
+# How hard to compress output PNGs, from 0 (fastest) to 9 (smallest)
+DEFAULT_COMPRESSION_LEVEL = 6
+
+# Tiling
+CARD_TILE_WIDTH = 1500
+CARD_TILE_HEIGHT = 2100
+MAX_TILING_WIDTH = 10000
+MAX_TILING_HEIGHT = 10000
+
+# Card Art
+ART_WIDTH = {
+    "regular": 1270,
+    "class": 633,
+    "saga": 633,
+}
+ART_HEIGHT = {
+    "regular": 929,
+    "class": 1522,
+    "saga": 1522,
+}
+ART_X = {
+    "regular": 115,
+    "class": 115,
+    "saga": 752,
+}
+ART_Y = {
+    "regular": 237,
+    "class": 237,
+    "saga": 237,
+}
 
 
 def read_rows_from_csv(filepath: str) -> list[dict[str, str]]:
@@ -644,6 +668,8 @@ def process_spreadsheets(
         "transform saga": TransformSaga,
         # Class
         "class": Class,
+        # Case
+        "case": Case,
         # Adventure
         "adventure": Adventure,
         # Omen

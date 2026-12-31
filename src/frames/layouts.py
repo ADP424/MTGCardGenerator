@@ -65,6 +65,7 @@ LAYOUTS: dict[str, Layout] = {
     "saga": Layout(SAGA),
     "transform saga": Layout(TRANSFORM_SAGA),
     "class": Layout(CLASS, first_line_cost=True),
+    "case": Layout(CLASS),
     "adventure": Layout(ADVENTURE, builder=build_adventure, two_face=True),
     "omen": Layout(OMEN, two_face=True),
     "prepare": Layout(PREPARE, two_face=True),

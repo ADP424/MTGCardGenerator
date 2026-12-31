@@ -35,6 +35,9 @@ class Promo(RegularCard):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    RULES_TEXT_DIVIDER = LIGHT_RULES_DIVIDING_LINE
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -80,6 +83,3 @@ class Promo(RegularCard):
 
         # Set / Rarity Symbol
         self.SET_SYMBOL_Y = 1840
-
-        # Other
-        self.RULES_TEXT_DIVIDER = LIGHT_RULES_DIVIDING_LINE

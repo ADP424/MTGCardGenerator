@@ -3,17 +3,132 @@ import re
 from PIL import Image
 
 from constants import (
-    BREAKING_NEWS_SYMBOL_PLACEHOLDER_KEY,
     CARD_MANA_COST,
     CARD_POWER_TOUGHNESS,
     CARD_SUBTYPES,
     CARD_SUPERTYPES,
     CARD_TITLE,
     CARD_TYPES,
+    HYBRID_MANA_SYMBOL_SIZE_MULT,
+    MANA_SYMBOLS_PATH,
     SALOON_GIRL,
 )
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
+from model.Symbol import Symbol
+from utils import LazyImage
+
+# Mana Symbols
+BREAKING_NEWS_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/white.png")
+BREAKING_NEWS_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/blue.png")
+BREAKING_NEWS_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/black.png")
+BREAKING_NEWS_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/red.png")
+BREAKING_NEWS_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/green.png")
+BREAKING_NEWS_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/colorless.png")
+
+BREAKING_NEWS_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/0.png")
+BREAKING_NEWS_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/1.png")
+BREAKING_NEWS_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/2.png")
+BREAKING_NEWS_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/3.png")
+BREAKING_NEWS_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/4.png")
+BREAKING_NEWS_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/5.png")
+BREAKING_NEWS_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/6.png")
+BREAKING_NEWS_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/7.png")
+BREAKING_NEWS_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/8.png")
+BREAKING_NEWS_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/9.png")
+
+BREAKING_NEWS_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/variable/x.png")
+
+BREAKING_NEWS_WHITE_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/white_blue.png")
+BREAKING_NEWS_WHITE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/white_black.png")
+BREAKING_NEWS_BLUE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/blue_black.png")
+BREAKING_NEWS_BLUE_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/blue_red.png")
+BREAKING_NEWS_BLACK_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/black_red.png")
+BREAKING_NEWS_BLACK_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/black_green.png")
+BREAKING_NEWS_RED_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/red_green.png")
+BREAKING_NEWS_RED_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/red_white.png")
+BREAKING_NEWS_GREEN_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/green_white.png")
+BREAKING_NEWS_GREEN_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/green_blue.png")
+BREAKING_NEWS_COLORLESS_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_white.png")
+BREAKING_NEWS_COLORLESS_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_blue.png")
+BREAKING_NEWS_COLORLESS_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_black.png")
+BREAKING_NEWS_COLORLESS_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_red.png")
+BREAKING_NEWS_COLORLESS_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_green.png")
+
+BREAKING_NEWS_TWO_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/white.png")
+BREAKING_NEWS_TWO_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/blue.png")
+BREAKING_NEWS_TWO_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/black.png")
+BREAKING_NEWS_TWO_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/red.png")
+BREAKING_NEWS_TWO_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/green.png")
+BREAKING_NEWS_TWO_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/colorless.png")
+
+# Anything missing here (hybrid, phyrexian, 10+, etc.) falls back to SYMBOL_PLACEHOLDER_KEY
+BREAKING_NEWS_SYMBOL_PLACEHOLDER_KEY = {
+    # Mono-Colored Mana
+    "w": Symbol(BREAKING_NEWS_WHITE_MANA),
+    "u": Symbol(BREAKING_NEWS_BLUE_MANA),
+    "b": Symbol(BREAKING_NEWS_BLACK_MANA),
+    "r": Symbol(BREAKING_NEWS_RED_MANA),
+    "g": Symbol(BREAKING_NEWS_GREEN_MANA),
+    "c": Symbol(BREAKING_NEWS_COLORLESS_MANA),
+    # Numbered Mana
+    "0": Symbol(BREAKING_NEWS_ZERO_MANA),
+    "1": Symbol(BREAKING_NEWS_ONE_MANA),
+    "2": Symbol(BREAKING_NEWS_TWO_MANA),
+    "3": Symbol(BREAKING_NEWS_THREE_MANA),
+    "4": Symbol(BREAKING_NEWS_FOUR_MANA),
+    "5": Symbol(BREAKING_NEWS_FIVE_MANA),
+    "6": Symbol(BREAKING_NEWS_SIX_MANA),
+    "7": Symbol(BREAKING_NEWS_SEVEN_MANA),
+    "8": Symbol(BREAKING_NEWS_EIGHT_MANA),
+    "9": Symbol(BREAKING_NEWS_NINE_MANA),
+    # Variable Mana
+    "x": Symbol(BREAKING_NEWS_X_MANA),
+    # Standard Hybrid Mana
+    "w/u": Symbol(BREAKING_NEWS_WHITE_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/w": Symbol(BREAKING_NEWS_WHITE_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "w/b": Symbol(BREAKING_NEWS_WHITE_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/w": Symbol(BREAKING_NEWS_WHITE_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/b": Symbol(BREAKING_NEWS_BLUE_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/u": Symbol(BREAKING_NEWS_BLUE_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/r": Symbol(BREAKING_NEWS_BLUE_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/u": Symbol(BREAKING_NEWS_BLUE_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/r": Symbol(BREAKING_NEWS_BLACK_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/b": Symbol(BREAKING_NEWS_BLACK_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/g": Symbol(BREAKING_NEWS_BLACK_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/b": Symbol(BREAKING_NEWS_BLACK_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/g": Symbol(BREAKING_NEWS_RED_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/r": Symbol(BREAKING_NEWS_RED_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/w": Symbol(BREAKING_NEWS_RED_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "w/r": Symbol(BREAKING_NEWS_RED_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/w": Symbol(BREAKING_NEWS_GREEN_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "w/g": Symbol(BREAKING_NEWS_GREEN_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/u": Symbol(BREAKING_NEWS_GREEN_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/g": Symbol(BREAKING_NEWS_GREEN_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/w": Symbol(BREAKING_NEWS_COLORLESS_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "w/c": Symbol(BREAKING_NEWS_COLORLESS_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/u": Symbol(BREAKING_NEWS_COLORLESS_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/c": Symbol(BREAKING_NEWS_COLORLESS_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/b": Symbol(BREAKING_NEWS_COLORLESS_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/c": Symbol(BREAKING_NEWS_COLORLESS_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/r": Symbol(BREAKING_NEWS_COLORLESS_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/c": Symbol(BREAKING_NEWS_COLORLESS_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/g": Symbol(BREAKING_NEWS_COLORLESS_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/c": Symbol(BREAKING_NEWS_COLORLESS_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    # Hybrid Generic Mana
+    "2/w": Symbol(BREAKING_NEWS_TWO_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "w/2": Symbol(BREAKING_NEWS_TWO_WHITE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "2/u": Symbol(BREAKING_NEWS_TWO_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "u/2": Symbol(BREAKING_NEWS_TWO_BLUE_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "2/b": Symbol(BREAKING_NEWS_TWO_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "b/2": Symbol(BREAKING_NEWS_TWO_BLACK_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "2/r": Symbol(BREAKING_NEWS_TWO_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "r/2": Symbol(BREAKING_NEWS_TWO_RED_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "2/g": Symbol(BREAKING_NEWS_TWO_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "g/2": Symbol(BREAKING_NEWS_TWO_GREEN_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "2/c": Symbol(BREAKING_NEWS_TWO_COLORLESS_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+    "c/2": Symbol(BREAKING_NEWS_TWO_COLORLESS_MANA, HYBRID_MANA_SYMBOL_SIZE_MULT),
+}
 
 BREAKING_NEWS_TEXT_COLOR = (51, 46, 46)
 
@@ -59,6 +174,10 @@ class BreakingNews(RegularCard):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    MANA_SYMBOL_KEY = BREAKING_NEWS_SYMBOL_PLACEHOLDER_KEY
+    RULES_TEXT_DIVIDER = None
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -76,9 +195,6 @@ class BreakingNews(RegularCard):
             text_layers,
             overlay_layers,
         )
-
-        # Symbols
-        self.MANA_SYMBOL_KEY = BREAKING_NEWS_SYMBOL_PLACEHOLDER_KEY
 
         # Mana Cost
         self.MANA_COST_BOX_X = 1460
@@ -143,7 +259,6 @@ class BreakingNews(RegularCard):
         self.SET_SYMBOL_TYPE_GAP = 20
 
         # Other
-        self.RULES_TEXT_DIVIDER = None
         self.HOLO_STAMP_X = 781
         self.HOLO_STAMP_Y = 2555
 

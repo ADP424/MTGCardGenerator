@@ -35,6 +35,9 @@ class Zendikar(RegularCard):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    RULES_TEXT_DIVIDER = LIGHT_RULES_DIVIDING_LINE
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -67,6 +70,3 @@ class Zendikar(RegularCard):
 
         # Power & Toughness Text
         self.POWER_TOUGHNESS_FONT_COLOR = (255, 255, 255)
-
-        # Other
-        self.RULES_TEXT_DIVIDER = LIGHT_RULES_DIVIDING_LINE

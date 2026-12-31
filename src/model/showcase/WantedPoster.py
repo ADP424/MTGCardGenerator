@@ -13,13 +13,59 @@ from constants import (
     DAVISON_AMERICANA,
     DECOUR_CONDENSED,
     DECOUR_CONDENSED_ITALICS,
+    MANA_SYMBOLS_PATH,
     OFFICINA_SERIF_BLACK,
-    WANTED_POSTER_SYMBOL_PLACEHOLDER_KEY,
 )
 from log import log
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
 from model.Symbol import Symbol
+from utils import LazyImage
+
+# Mana Symbols
+WANTED_POSTER_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/white.png")
+WANTED_POSTER_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/blue.png")
+WANTED_POSTER_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/black.png")
+WANTED_POSTER_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/red.png")
+WANTED_POSTER_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/green.png")
+WANTED_POSTER_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/colorless.png")
+
+WANTED_POSTER_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/0.png")
+WANTED_POSTER_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/1.png")
+WANTED_POSTER_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/2.png")
+WANTED_POSTER_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/3.png")
+WANTED_POSTER_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/4.png")
+WANTED_POSTER_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/5.png")
+WANTED_POSTER_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/6.png")
+WANTED_POSTER_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/7.png")
+WANTED_POSTER_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/8.png")
+WANTED_POSTER_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/9.png")
+
+WANTED_POSTER_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/variable/x.png")
+
+# Anything missing here (hybrid, phyrexian, tap, etc.) falls back to SYMBOL_PLACEHOLDER_KEY
+WANTED_POSTER_SYMBOL_PLACEHOLDER_KEY = {
+    # Mono-Colored Mana
+    "w": Symbol(WANTED_POSTER_WHITE_MANA),
+    "u": Symbol(WANTED_POSTER_BLUE_MANA),
+    "b": Symbol(WANTED_POSTER_BLACK_MANA),
+    "r": Symbol(WANTED_POSTER_RED_MANA),
+    "g": Symbol(WANTED_POSTER_GREEN_MANA),
+    "c": Symbol(WANTED_POSTER_COLORLESS_MANA),
+    # Numbered Mana
+    "0": Symbol(WANTED_POSTER_ZERO_MANA),
+    "1": Symbol(WANTED_POSTER_ONE_MANA),
+    "2": Symbol(WANTED_POSTER_TWO_MANA),
+    "3": Symbol(WANTED_POSTER_THREE_MANA),
+    "4": Symbol(WANTED_POSTER_FOUR_MANA),
+    "5": Symbol(WANTED_POSTER_FIVE_MANA),
+    "6": Symbol(WANTED_POSTER_SIX_MANA),
+    "7": Symbol(WANTED_POSTER_SEVEN_MANA),
+    "8": Symbol(WANTED_POSTER_EIGHT_MANA),
+    "9": Symbol(WANTED_POSTER_NINE_MANA),
+    # Variable Mana
+    "x": Symbol(WANTED_POSTER_X_MANA),
+}
 
 WANTED_POSTER_TEXT_COLOR = (82, 60, 41)  # #523c29
 
@@ -56,6 +102,11 @@ class WantedPoster(RegularCard):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    MANA_SYMBOL_KEY = WANTED_POSTER_SYMBOL_PLACEHOLDER_KEY
+    FOOTER_ARTIST_BRUSH = WANTED_POSTER_ARTIST_BRUSH
+    RULES_TEXT_DIVIDER = None
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -73,9 +124,6 @@ class WantedPoster(RegularCard):
             text_layers,
             overlay_layers,
         )
-
-        # Symbols
-        self.MANA_SYMBOL_KEY = WANTED_POSTER_SYMBOL_PLACEHOLDER_KEY
 
         # Mana Cost
         self.MANA_COST_X = 1813
@@ -151,10 +199,8 @@ class WantedPoster(RegularCard):
         # Footer
         self.FOOTER_FONT_OUTLINE_SIZE = 0
         self.FOOTER_FONT_COLOR = (0, 0, 0)
-        self.FOOTER_ARTIST_BRUSH = WANTED_POSTER_ARTIST_BRUSH
 
         # Other
-        self.RULES_TEXT_DIVIDER = None
         self.HOLO_STAMP_X = 860
         self.HOLO_STAMP_Y = 2560
 

@@ -6,12 +6,83 @@ from constants import (
     LATO,
     LATO_BOLD,
     LATO_ITALICS,
-    PLAYTEST_SYMBOL_PLACEHOLDER_KEY,
+    MANA_SYMBOLS_PATH,
 )
 from log import log
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import paste_image, str_to_float
+from model.Symbol import Symbol
+from utils import LazyImage, paste_image, str_to_float
+
+# Mana Symbols
+PLAYTEST_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/white.png")
+PLAYTEST_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/blue.png")
+PLAYTEST_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/black.png")
+PLAYTEST_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/red.png")
+PLAYTEST_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/green.png")
+PLAYTEST_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/colorless.png")
+
+PLAYTEST_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/0.png")
+PLAYTEST_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/1.png")
+PLAYTEST_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/2.png")
+PLAYTEST_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/3.png")
+PLAYTEST_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/4.png")
+PLAYTEST_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/5.png")
+PLAYTEST_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/6.png")
+PLAYTEST_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/7.png")
+PLAYTEST_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/8.png")
+PLAYTEST_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/9.png")
+PLAYTEST_TEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/10.png")
+PLAYTEST_ELEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/11.png")
+PLAYTEST_TWELVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/12.png")
+PLAYTEST_THIRTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/13.png")
+PLAYTEST_FOURTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/14.png")
+PLAYTEST_FIFTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/15.png")
+PLAYTEST_SIXTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/16.png")
+PLAYTEST_SEVENTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/17.png")
+PLAYTEST_EIGHTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/18.png")
+PLAYTEST_NINETEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/19.png")
+PLAYTEST_TWENTY_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/20.png")
+
+PLAYTEST_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/variable/x.png")
+PLAYTEST_Y_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/variable/y.png")
+PLAYTEST_Z_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/variable/z.png")
+
+PLAYTEST_SYMBOL_PLACEHOLDER_KEY = {
+    # Mono-Colored Mana
+    "w": Symbol(PLAYTEST_WHITE_MANA),
+    "u": Symbol(PLAYTEST_BLUE_MANA),
+    "b": Symbol(PLAYTEST_BLACK_MANA),
+    "r": Symbol(PLAYTEST_RED_MANA),
+    "g": Symbol(PLAYTEST_GREEN_MANA),
+    "c": Symbol(PLAYTEST_COLORLESS_MANA),
+    # Numbered Mana
+    "0": Symbol(PLAYTEST_ZERO_MANA),
+    "1": Symbol(PLAYTEST_ONE_MANA),
+    "2": Symbol(PLAYTEST_TWO_MANA),
+    "3": Symbol(PLAYTEST_THREE_MANA),
+    "4": Symbol(PLAYTEST_FOUR_MANA),
+    "5": Symbol(PLAYTEST_FIVE_MANA),
+    "6": Symbol(PLAYTEST_SIX_MANA),
+    "7": Symbol(PLAYTEST_SEVEN_MANA),
+    "8": Symbol(PLAYTEST_EIGHT_MANA),
+    "9": Symbol(PLAYTEST_NINE_MANA),
+    "10": Symbol(PLAYTEST_TEN_MANA),
+    "11": Symbol(PLAYTEST_ELEVEN_MANA),
+    "12": Symbol(PLAYTEST_TWELVE_MANA),
+    "13": Symbol(PLAYTEST_THIRTEEN_MANA),
+    "14": Symbol(PLAYTEST_FOURTEEN_MANA),
+    "15": Symbol(PLAYTEST_FIFTEEN_MANA),
+    "16": Symbol(PLAYTEST_SIXTEEN_MANA),
+    "17": Symbol(PLAYTEST_SEVENTEEN_MANA),
+    "18": Symbol(PLAYTEST_EIGHTEEN_MANA),
+    "19": Symbol(PLAYTEST_NINETEEN_MANA),
+    "20": Symbol(PLAYTEST_TWENTY_MANA),
+    # Variable Mana
+    "x": Symbol(PLAYTEST_X_MANA),
+    "y": Symbol(PLAYTEST_Y_MANA),
+    "z": Symbol(PLAYTEST_Z_MANA),
+}
 
 
 class Playtest(RegularCard):
@@ -46,6 +117,9 @@ class Playtest(RegularCard):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    MANA_SYMBOL_KEY = PLAYTEST_SYMBOL_PLACEHOLDER_KEY
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -63,9 +137,6 @@ class Playtest(RegularCard):
             text_layers,
             overlay_layers,
         )
-
-        # Symbols
-        self.MANA_SYMBOL_KEY = PLAYTEST_SYMBOL_PLACEHOLDER_KEY
 
         # Title Box
         self.TITLE_BOX_X = 279

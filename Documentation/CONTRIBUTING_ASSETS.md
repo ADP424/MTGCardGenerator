@@ -80,9 +80,9 @@ Look at `images/frames/regular/` as the canonical example.
 ## 3. Contributing mana symbols
 
 1. Add the PNG under `images/mana_symbols/` following the existing folder structure.
-2. In `src/constants.py`, add a module-level `open_image(...)` constant next to the similar ones, then register it in `SYMBOL_PLACEHOLDER_KEY` under **every** spelling you want to accept (e.g. both `"w/n"` and `"n/w"`). The existing entries show the pattern, including when to use `HYBRID_MANA_SYMBOL_SIZE_MULT`, `recolorable=True` (flat glyphs that take the text color), and `resample=PIXEL_SYMBOL_RESAMPLE` (pixel art).
+2. In `src/constants.py`, add a module-level `LazyImage(...)` constant next to the similar ones, then register it in `SYMBOL_PLACEHOLDER_KEY` under **every** spelling you want to accept (e.g. both `"w/n"` and `"n/w"`). The existing entries show the pattern, including when to use `HYBRID_MANA_SYMBOL_SIZE_MULT` and `recolorable=True` (flat glyphs that take the text color). For pixel art, pass `resample=Image.NEAREST`.
 
-Showcase styles with their own symbol art get their own dict (`PIXEL_SYMBOL_PLACEHOLDER_KEY` etc.) assigned to the layout's `MANA_SYMBOL_KEY`. Those dicts don't need to be complete, missing symbols fall back to the standard set.
+Showcase styles with their own symbol art get their own dict (e.g. `PIXEL_SYMBOL_PLACEHOLDER_KEY` in `Pixel.py`), defined in the layout's file and set as the layout's `MANA_SYMBOL_KEY` class attribute. Those dicts don't need to be complete, missing symbols fall back to the standard set.
 
 ## 4. Contributing set symbols, watermarks, and fonts
 
@@ -96,7 +96,7 @@ A solid silhouette at `images/collector_info/watermarks/<name>.png`. Color and t
 
 ### Fonts
 
-Add the TTF under `fonts/<family>/`, then add a path constant in `src/constants.py` beside the others. Display fonts are referenced by a layout's `TITLE_FONT` / `RULES_TEXT_FONT` etc.; script-fallback fonts go in `DIRECTIVE_FONTS`, which makes a new `{tag}` available everywhere.
+Add the TTF under `fonts/<family>/`, then add a path constant in `src/constants.py`. Fonts there are grouped under comments naming the layouts that use them (only the highest class, not subclasses that inherit the font), so keep the comment up to date when another layout starts using a font. Display fonts are referenced by a layout's `TITLE_FONT` / `RULES_TEXT_FONT` etc.; script-fallback fonts go in `DIRECTIVE_FONTS`, which makes a new `{tag}` available everywhere.
 
 ## 5. Asset wish-list
 

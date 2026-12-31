@@ -36,6 +36,9 @@ class ExtendedPromo(Promo):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    RULES_TEXT_DIVIDER = RULES_DIVIDING_LINE
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -66,6 +69,3 @@ class ExtendedPromo(Promo):
         self.POWER_TOUGHNESS_FONT_COLOR = (
             (0, 0, 0) if "vehicle" not in self.get_metadata(CARD_FRAME_LAYOUT_EXTRAS, []) else (255, 255, 255)
         )
-
-        # Other
-        self.RULES_TEXT_DIVIDER = RULES_DIVIDING_LINE

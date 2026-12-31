@@ -1,15 +1,14 @@
 from PIL import Image, ImageDraw
 
-from constants import (
-    CARD_RULES_TEXT,
-    MPLANTIN,
-    SAGA_BANNER_STRIPE,
-    SAGA_CHAPTER_DIVIDING_LINE,
-    SAGA_CHAPTER_FRAME,
-)
+from constants import CARD_RULES_TEXT, FRAMES_PATH, MPLANTIN
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import draw_text, int_to_roman_numeral, load_font, paste_image
+from model.Symbol import Symbol
+from utils import LazyImage, draw_text, int_to_roman_numeral, load_font, paste_image
+
+SAGA_CHAPTER_FRAME = Symbol(LazyImage(f"{FRAMES_PATH}/saga/chapter.png"))
+SAGA_CHAPTER_DIVIDING_LINE = Symbol(LazyImage(f"{FRAMES_PATH}/saga/divider.png"), (1.0, 0.67))
+SAGA_BANNER_STRIPE = Symbol(LazyImage(f"{FRAMES_PATH}/saga/banner_stripe.png"))
 
 
 class Saga(RegularCard):

@@ -5,13 +5,34 @@ from constants import (
     CARD_CREATION_DATE,
     CARD_FRAME_LAYOUT_EXTRAS,
     GOUDY_MEDIEVAL,
+    MANA_SYMBOLS_PATH,
     MPLANTIN,
     MPLANTIN_ITALICS,
-    ORIGINAL_SYMBOL_PLACEHOLDER_KEY,
 )
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
-from utils import add_drop_shadow, load_font
+from model.Symbol import Symbol
+from utils import LazyImage, add_drop_shadow, load_font
+
+# Mana Symbols
+ORIGINAL_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/old/mono/white.png")
+ORIGINAL_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/old/mono/blue.png")
+ORIGINAL_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/old/mono/black.png")
+ORIGINAL_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/old/mono/red.png")
+ORIGINAL_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/old/mono/green.png")
+
+ORIGINAL_TAP = LazyImage(f"{MANA_SYMBOLS_PATH}/old/tap/original_tap.png")
+
+ORIGINAL_SYMBOL_PLACEHOLDER_KEY = {
+    # Mono-Colored Mana
+    "w": Symbol(ORIGINAL_WHITE_MANA),
+    "u": Symbol(ORIGINAL_BLUE_MANA),
+    "b": Symbol(ORIGINAL_BLACK_MANA),
+    "r": Symbol(ORIGINAL_RED_MANA),
+    "g": Symbol(ORIGINAL_GREEN_MANA),
+    # Tapping
+    "t": Symbol(ORIGINAL_TAP),
+}
 
 
 class OriginalCard(RegularCard):
@@ -45,6 +66,10 @@ class OriginalCard(RegularCard):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    MANA_SYMBOL_KEY = ORIGINAL_SYMBOL_PLACEHOLDER_KEY
+    RULES_TEXT_DIVIDER = None
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -63,9 +88,6 @@ class OriginalCard(RegularCard):
             overlay_layers,
         )
 
-        # Symbols
-        self.MANA_SYMBOL_KEY = ORIGINAL_SYMBOL_PLACEHOLDER_KEY
-
         # Title Text
         self.TITLE_FONT = GOUDY_MEDIEVAL
         self.TITLE_FONT_COLOR = (255, 255, 255)
@@ -79,7 +101,6 @@ class OriginalCard(RegularCard):
         # Rules Text
         self.RULES_TEXT_FONT = MPLANTIN
         self.RULES_TEXT_FONT_ITALICS = MPLANTIN_ITALICS
-        self.RULES_TEXT_DIVIDER = None
 
         # Power & Toughness Text
         self.POWER_TOUGHNESS_FONT = MPLANTIN

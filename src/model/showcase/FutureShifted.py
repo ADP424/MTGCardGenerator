@@ -10,15 +10,124 @@ from constants import (
     CARD_MANA_COST,
     CARD_POWER_TOUGHNESS,
     CARD_TYPES,
-    FUTURE_SHIFTED_SYMBOL_PLACEHOLDER_KEY,
-    FUTURE_SHIFTED_TYPE_ICON_KEY,
+    FRAMES_PATH,
+    MANA_SYMBOLS_PATH,
     SYMBOL_PLACEHOLDER_KEY,
 )
 from log import log
 from model.Layer import Layer
 from model.old.eighth.EighthEdition import EighthEdition
 from model.regular.RegularCard import RegularCard
-from utils import add_drop_shadow, load_font
+from model.Symbol import Symbol
+from utils import LazyImage, add_drop_shadow, load_font
+
+# Mana Symbols
+FUTURE_SHIFTED_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/white.png")
+FUTURE_SHIFTED_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/blue.png")
+FUTURE_SHIFTED_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/black.png")
+FUTURE_SHIFTED_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/red.png")
+FUTURE_SHIFTED_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/green.png")
+
+FUTURE_SHIFTED_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/0.png")
+FUTURE_SHIFTED_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/1.png")
+FUTURE_SHIFTED_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/2.png")
+FUTURE_SHIFTED_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/3.png")
+FUTURE_SHIFTED_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/4.png")
+FUTURE_SHIFTED_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/5.png")
+FUTURE_SHIFTED_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/6.png")
+FUTURE_SHIFTED_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/7.png")
+FUTURE_SHIFTED_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/8.png")
+FUTURE_SHIFTED_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/9.png")
+FUTURE_SHIFTED_TEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/10.png")
+FUTURE_SHIFTED_ELEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/11.png")
+FUTURE_SHIFTED_TWELVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/12.png")
+FUTURE_SHIFTED_THIRTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/13.png")
+FUTURE_SHIFTED_FOURTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/14.png")
+FUTURE_SHIFTED_FIFTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/15.png")
+FUTURE_SHIFTED_SIXTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/16.png")
+FUTURE_SHIFTED_SEVENTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/17.png")
+FUTURE_SHIFTED_EIGHTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/18.png")
+FUTURE_SHIFTED_NINETEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/19.png")
+FUTURE_SHIFTED_TWENTY_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/20.png")
+
+FUTURE_SHIFTED_WHITE_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/white_blue.png")
+FUTURE_SHIFTED_WHITE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/white_black.png")
+FUTURE_SHIFTED_BLUE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/blue_black.png")
+FUTURE_SHIFTED_BLUE_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/blue_red.png")
+FUTURE_SHIFTED_BLACK_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/black_red.png")
+FUTURE_SHIFTED_BLACK_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/black_green.png")
+FUTURE_SHIFTED_RED_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/red_green.png")
+FUTURE_SHIFTED_RED_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/red_white.png")
+FUTURE_SHIFTED_GREEN_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/green_white.png")
+FUTURE_SHIFTED_GREEN_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/green_blue.png")
+
+FUTURE_SHIFTED_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/variable/x.png")
+
+FUTURE_SHIFTED_SYMBOL_PLACEHOLDER_KEY = {
+    # Mono-Colored Mana
+    "w": Symbol(FUTURE_SHIFTED_WHITE_MANA),
+    "u": Symbol(FUTURE_SHIFTED_BLUE_MANA),
+    "b": Symbol(FUTURE_SHIFTED_BLACK_MANA),
+    "r": Symbol(FUTURE_SHIFTED_RED_MANA),
+    "g": Symbol(FUTURE_SHIFTED_GREEN_MANA),
+    # Numbered Mana
+    "0": Symbol(FUTURE_SHIFTED_ZERO_MANA),
+    "1": Symbol(FUTURE_SHIFTED_ONE_MANA),
+    "2": Symbol(FUTURE_SHIFTED_TWO_MANA),
+    "3": Symbol(FUTURE_SHIFTED_THREE_MANA),
+    "4": Symbol(FUTURE_SHIFTED_FOUR_MANA),
+    "5": Symbol(FUTURE_SHIFTED_FIVE_MANA),
+    "6": Symbol(FUTURE_SHIFTED_SIX_MANA),
+    "7": Symbol(FUTURE_SHIFTED_SEVEN_MANA),
+    "8": Symbol(FUTURE_SHIFTED_EIGHT_MANA),
+    "9": Symbol(FUTURE_SHIFTED_NINE_MANA),
+    "10": Symbol(FUTURE_SHIFTED_TEN_MANA),
+    "11": Symbol(FUTURE_SHIFTED_ELEVEN_MANA),
+    "12": Symbol(FUTURE_SHIFTED_TWELVE_MANA),
+    "13": Symbol(FUTURE_SHIFTED_THIRTEEN_MANA),
+    "14": Symbol(FUTURE_SHIFTED_FOURTEEN_MANA),
+    "15": Symbol(FUTURE_SHIFTED_FIFTEEN_MANA),
+    "16": Symbol(FUTURE_SHIFTED_SIXTEEN_MANA),
+    "17": Symbol(FUTURE_SHIFTED_SEVENTEEN_MANA),
+    "18": Symbol(FUTURE_SHIFTED_EIGHTEEN_MANA),
+    "19": Symbol(FUTURE_SHIFTED_NINETEEN_MANA),
+    "20": Symbol(FUTURE_SHIFTED_TWENTY_MANA),
+    # Standard Hybrid Mana
+    "w/u": Symbol(FUTURE_SHIFTED_WHITE_BLUE_MANA),
+    "u/w": Symbol(FUTURE_SHIFTED_WHITE_BLUE_MANA),
+    "w/b": Symbol(FUTURE_SHIFTED_WHITE_BLACK_MANA),
+    "b/w": Symbol(FUTURE_SHIFTED_WHITE_BLACK_MANA),
+    "u/b": Symbol(FUTURE_SHIFTED_BLUE_BLACK_MANA),
+    "b/u": Symbol(FUTURE_SHIFTED_BLUE_BLACK_MANA),
+    "u/r": Symbol(FUTURE_SHIFTED_BLUE_RED_MANA),
+    "r/u": Symbol(FUTURE_SHIFTED_BLUE_RED_MANA),
+    "b/r": Symbol(FUTURE_SHIFTED_BLACK_RED_MANA),
+    "r/b": Symbol(FUTURE_SHIFTED_BLACK_RED_MANA),
+    "b/g": Symbol(FUTURE_SHIFTED_BLACK_GREEN_MANA),
+    "g/b": Symbol(FUTURE_SHIFTED_BLACK_GREEN_MANA),
+    "r/g": Symbol(FUTURE_SHIFTED_RED_GREEN_MANA),
+    "g/r": Symbol(FUTURE_SHIFTED_RED_GREEN_MANA),
+    "r/w": Symbol(FUTURE_SHIFTED_RED_WHITE_MANA),
+    "w/r": Symbol(FUTURE_SHIFTED_RED_WHITE_MANA),
+    "g/w": Symbol(FUTURE_SHIFTED_GREEN_WHITE_MANA),
+    "w/g": Symbol(FUTURE_SHIFTED_GREEN_WHITE_MANA),
+    "g/u": Symbol(FUTURE_SHIFTED_GREEN_BLUE_MANA),
+    "u/g": Symbol(FUTURE_SHIFTED_GREEN_BLUE_MANA),
+    # Variable Mana
+    "x": Symbol(FUTURE_SHIFTED_X_MANA),
+}
+
+# Type Icons
+FUTURE_SHIFTED_TYPE_ICON_KEY = {
+    "artifact": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/artifact.png")),
+    "creature": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/creature.png")),
+    "enchantment": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/enchantment.png")),
+    "instant": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/instant.png")),
+    "land": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/land.png")),
+    "planeswalker": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/planeswalker.png")),
+    "sorcery": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/sorcery.png")),
+    "multitype": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/multitype.png")),
+}
 
 
 class FutureShifted(EighthEdition):
@@ -52,6 +161,9 @@ class FutureShifted(EighthEdition):
     overlay_layers : list[Layer], optional
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
+
+    # Symbols
+    RULES_TEXT_DIVIDER = None
 
     def __init__(
         self,
@@ -173,9 +285,6 @@ class FutureShifted(EighthEdition):
             and "light" not in self.get_metadata(CARD_FRAME_LAYOUT_EXTRAS, [])
             else (0, 0, 0)
         )
-
-        # Other
-        self.RULES_TEXT_DIVIDER = None
 
     def create_layers(
         self,

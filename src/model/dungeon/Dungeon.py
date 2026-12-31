@@ -71,6 +71,9 @@ class Dungeon(RegularCard):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    RULES_TEXT_DIVIDER = None  # no dividing line before {flavor}/{divider} blocks in a room
+
     class Room:
         """
         A single room of a dungeon.
@@ -333,7 +336,6 @@ class Dungeon(RegularCard):
         self.ROOM_CONTENT_INSET_X = 43
         self.ROOM_CONTENT_INSET_Y = 43
         self.ROOM_TEXT_CENTERED = True
-        self.RULES_TEXT_DIVIDER = None  # no dividing line before {flavor}/{divider} blocks in a room
         self.ROOM_TEXT_MAX_FONT_SIZE = 70
         self.ROOM_TEXT_MIN_FONT_SIZE = 11
         self.ROOM_TEXT_UNIFORM_FONT_SIZE = True  # use one size for every room, like the real cards

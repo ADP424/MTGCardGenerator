@@ -5,7 +5,6 @@ from functools import lru_cache
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont
 
-import constants
 from constants import (
     ARTIST_BRUSH,
     BELEREN_BOLD,
@@ -45,7 +44,6 @@ from constants import (
     INPUT_ART_PATH,
     MPLANTIN,
     MPLANTIN_ITALICS,
-    OFFSET_VALUE_PATTERN,
     OVERLAYS_PATH,
     PLACEHOLDER_REGEX,
     RARITY_TO_INITIAL,
@@ -55,10 +53,10 @@ from constants import (
     WATERMARK_COLORS,
     WATERMARKS_PATH,
     get_frame_base_size,
+    resolve_frame_path,
 )
 from log import log
 from model.Layer import Layer
-from model.Symbol import Symbol
 from utils import (
     add_drop_shadow,
     alpha_composite_clipped,
@@ -78,19 +76,8 @@ _FONT_DIRECTIVE_PATTERN = re.compile(
     re.DOTALL | re.IGNORECASE,
 )
 
-# The names of the symbols and symbol tables in `constants`, by id (see `RegularCard.__getstate__`)
-_CONSTANT_NAMES = {
-    id(value): name for name, value in vars(constants).items() if name.isupper() and isinstance(value, (Symbol, dict))
-}
-
-
-class _ConstantReference:
-    """
-    Stands in for a value from `constants` in a pickled card.
-    """
-
-    def __init__(self, name: str):
-        self.name = name
+# Accepts "(x, y)", "x, y", "( x , y )", negatives, etc.
+OFFSET_VALUE_PATTERN = re.compile(r"^\(?\s*([+-]?\d+)\s*[,;]\s*([+-]?\d+)\s*\)?$")
 
 
 @lru_cache(maxsize=2048)
@@ -209,6 +196,11 @@ class RegularCard:
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    MANA_SYMBOL_KEY = SYMBOL_PLACEHOLDER_KEY
+    FOOTER_ARTIST_BRUSH = ARTIST_BRUSH
+    RULES_TEXT_DIVIDER = RULES_DIVIDING_LINE
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -234,9 +226,6 @@ class RegularCard:
         self.TITLE_BOX_Y = 141
         self.TITLE_BOX_WIDTH = 1759
         self.TITLE_BOX_HEIGHT = 153
-
-        # Symbols
-        self.MANA_SYMBOL_KEY = SYMBOL_PLACEHOLDER_KEY
 
         # Mana Cost
         self.MANA_COST_SYMBOL_SIZE = 94
@@ -351,13 +340,11 @@ class RegularCard:
         self.FOOTER_FONT_OUTLINE_SIZE = 4
         self.FOOTER_FONT_COLOR = (255, 255, 255)
         self.FOOTER_FONT_OUTLINE_COLOR = (0, 0, 0)
-        self.FOOTER_ARTIST_BRUSH = ARTIST_BRUSH
         self.FOOTER_LINE_HEIGHT_TO_GAP_RATIO = 2
         self.FOOTER_TAB_LENGTH = 34
         self.FOOTER_ARTIST_GAP_LENGTH = 7
 
         # Other
-        self.RULES_TEXT_DIVIDER = RULES_DIVIDING_LINE
         self.HOLO_STAMP_X = 882
         self.HOLO_STAMP_Y = 2543
 
@@ -367,25 +354,6 @@ class RegularCard:
 
         # Set when mana cost layer is made to help with title spacing
         self.mana_cost_x = float("inf")
-
-    def __getstate__(self) -> dict:
-        """
-        Swap symbols and symbol tables from `constants` for their names when pickling (or deep copying)
-        the card, so they aren't copied each time.
-        """
-
-        return {
-            key: _ConstantReference(_CONSTANT_NAMES[id(value)]) if id(value) in _CONSTANT_NAMES else value
-            for key, value in self.__dict__.items()
-        }
-
-    def __setstate__(self, state: dict):
-        self.__dict__.update(
-            {
-                key: getattr(constants, value.name) if isinstance(value, _ConstantReference) else value
-                for key, value in state.items()
-            }
-        )
 
     def create_layers(
         self,
@@ -759,7 +727,8 @@ class RegularCard:
                 before = False
                 continue
 
-            frame = open_image(f"{FRAMES_PATH}/{frame_path}.png")
+            resolved_path = resolve_frame_path(frame_path)
+            frame = open_image(f"{FRAMES_PATH}/{resolved_path}.png")
             if frame is None:
                 log(f"Invalid frame path '{frame_path}'.")
                 continue
@@ -780,7 +749,7 @@ class RegularCard:
                 frame = apply_alpha_mask(frame, combined_mask)
                 pending_masks.clear()
 
-            layer = Layer(frame, offset, base_size=get_frame_base_size(frame_path))
+            layer = Layer(frame, offset, base_size=get_frame_base_size(resolved_path))
             if before:
                 self.frame_layers.append(layer)
             else:

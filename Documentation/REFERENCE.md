@@ -21,6 +21,7 @@ The full spreadsheet format, frame layout tables, text markup, command-line flag
    - [`{end}`](#end)
    - [Offsets](#offsets)
    - [Mixed resolutions](#mixed-resolutions)
+   - [Shared frames](#shared-frames)
 4. [Frame layouts](#4-frame-layouts)
    - [Standard shapes](#standard-shapes)
    - [Showcase layouts](#showcase-layouts)
@@ -134,6 +135,16 @@ Append `{offset:(x, y)}` to a line (before or after the path) to shift that fram
 
 Frames were authored at different sizes over the years. The generator knows each directory's native size and rescales per layer, so mixing e.g. a 2010×2814 crown over a 1500×2100 token frame just works.
 
+### Shared frames
+
+Some layouts use exactly the same frames as another. Those can be written under the layout's own name even though the files live in the other folder:
+
+| Path | Files are in |
+|---|---|
+| `case/…` | `class/…` |
+
+So `case/enchantment/green` draws `images/frames/class/enchantment/green.png`. Either path works. The list is `FRAME_DIRECTORY_ALIASES` in `src/constants.py`.
+
 ## 4. Frame layouts
 
 The Frame Layout cell is case-insensitive. Anything unrecognised falls back to **Regular**. The authoritative mapping is `layout_to_subclass` in `src/main.py`.
@@ -162,6 +173,7 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Planeswalker` | Mana Cost: cost ⏎ ability cost ⏎ … (`+1`, `-3`, `0`) · Rules Text: one section per ability | Ability boxes sized to their text. |
 | `Saga` / `Transform Saga` | Rules Text: static text `{end}` chapter I `{end}` chapter II … | Identical consecutive chapters share a box. |
 | `Class` | Mana Cost: cost ⏎ level cost ⏎ … · Additional Title(s): level name ⏎ … · Rules Text: one section per level | Level headers drawn between sections. |
+| `Case` | Rules Text: ability `{end}` To solve `{end}` Solved | One text box with a dividing line between sections. Uses the Class frames, as `case/…` ([§3](#shared-frames)). |
 | `Adventure` / `Omen` / `Prepare` | Mana Cost ⏎ · Supertype/Type/Subtype ⏎ · Additional Title(s): side name · Rules Text: main `{end}` side | Second spell in a side box. |
 | `Battle` / `Transform Battle` | — | Landscape; otherwise standard elements. |
 | `Room` | Mana Cost ⏎ · Additional Title(s): second door · Rules Text: shared `{end}` left `{end}` right · Watermark / Watermark Color(s): one entry for both, or left `{end}` right | Landscape, two doors plus shared text. |
@@ -291,7 +303,7 @@ Write mana as `{W}`, `{2}`, `{X}`, tap as `{T}`, hybrids as `{W/U}` or `{2/G}`, 
 
 In Rules Text, symbols with no space between them and the neighboring text or symbols wrap with it as one word, unless the whole run is too wide for a line.
 
-The complete token list, including snow, trybrids, hybrid phyrexian, and custom symbols, is `SYMBOL_PLACEHOLDER_KEY` in `src/constants.py`. Showcase layouts with their own symbol art have sibling dicts right below it.
+The complete token list, including snow, trybrids, hybrid phyrexian, and custom symbols, is `SYMBOL_PLACEHOLDER_KEY` in `src/constants.py`. Showcase layouts with their own symbol art define their own table in the layout's file (e.g. `PIXEL_SYMBOL_PLACEHOLDER_KEY` in `src/model/showcase/pixel/Pixel.py`).
 
 ### Formatting tags
 

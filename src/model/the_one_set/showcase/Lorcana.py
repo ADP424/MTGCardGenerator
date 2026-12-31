@@ -12,15 +12,19 @@ from constants import (
     CARD_MANA_COST,
     CARD_POWER_TOUGHNESS,
     CARD_TITLE,
-    LORCANA_MANA_COST_HEXAGON,
-    LORCANA_MANA_COST_MEDALLION,
-    LORCANA_RULES_DIVIDING_LINE,
+    FRAMES_PATH,
 )
 from log import log
 from model.Layer import Layer
 from model.regular.RegularCard import RegularCard
 from model.showcase.WantedPoster import WantedPoster
-from utils import load_font
+from model.Symbol import Symbol
+from utils import LazyImage, load_font
+
+LORCANA_MANA_COST_MEDALLION = Symbol(LazyImage(f"{FRAMES_PATH}/the_one_set/showcase/lorcana/mana_cost/medallion.png"))
+LORCANA_MANA_COST_HEXAGON = Symbol(LazyImage(f"{FRAMES_PATH}/the_one_set/showcase/lorcana/mana_cost/hexagon.png"))
+
+LORCANA_RULES_DIVIDING_LINE = Symbol(LazyImage("images/other/lorcana_divider.png"))
 
 TITLE_FLAGS = ("{last}", "{center}")
 
@@ -56,6 +60,9 @@ class Lorcana(RegularCard):
     overlay_layers : list[Layer], optional
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
+
+    # Symbols
+    RULES_TEXT_DIVIDER = LORCANA_RULES_DIVIDING_LINE
 
     def __init__(
         self,
@@ -167,7 +174,6 @@ class Lorcana(RegularCard):
         self.SET_SYMBOL_TYPE_GAP = 20
 
         # Other
-        self.RULES_TEXT_DIVIDER = LORCANA_RULES_DIVIDING_LINE
         self.HOLO_STAMP_X = 885
         self.HOLO_STAMP_Y = 2545
 

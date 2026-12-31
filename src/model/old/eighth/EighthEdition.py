@@ -44,6 +44,9 @@ class EighthEdition(RegularCard):
         Any additional layers to render above everything else on the card. Rendered absolutely last.
     """
 
+    # Symbols
+    RULES_TEXT_DIVIDER = None
+
     def __init__(
         self,
         metadata: dict[str, str | list["RegularCard"]] = None,
@@ -98,7 +101,6 @@ class EighthEdition(RegularCard):
         self.RULES_TEXT_Y = 1762
         self.RULES_TEXT_WIDTH = 1638
         self.RULES_TEXT_HEIGHT = 794
-        self.RULES_TEXT_DIVIDER = None
 
         # Power & Toughness Text
         self.POWER_TOUGHNESS_X = 1493
