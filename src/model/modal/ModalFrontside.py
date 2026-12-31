@@ -286,10 +286,12 @@ class ModalFrontside(RegularCard):
                 else:
                     fragments.append(("symbol", token))
 
-        font_size = self.REMINDER_MANA_FONT_SIZE
-        while font_size > self.REMINDER_MANA_MIN_FONT_SIZE:
-            image = Image.new("RGBA", (self.REMINDER_WIDTH, self.REMINDER_HEIGHT), (0, 0, 0, 0))
-            draw = ImageDraw.Draw(image)
+        def lay_out_fragments(font_size: int, image: Image.Image | None = None) -> int:
+            """
+            Get the width of the reminder text at the given font size, drawing it onto `image` if one is given.
+            """
+
+            draw = ImageDraw.Draw(image) if image is not None else None
 
             rules_font = load_font(self.RULES_TEXT_FONT, font_size)
             italics_font = load_font(self.RULES_TEXT_FONT_ITALICS, font_size)
@@ -319,14 +321,15 @@ class ModalFrontside(RegularCard):
                                 curr_directive,
                             )
                         base_y = self.REMINDER_TEXT_MANA_BOTTOM_Y - self.REMINDER_Y - min(text_height, ascent)
-                        draw_text(
-                            draw,
-                            (curr_x, base_y + y_offset),
-                            value,
-                            font=curr_font,
-                            anchor="lt",
-                            fill=curr_font_color,
-                        )
+                        if draw is not None:
+                            draw_text(
+                                draw,
+                                (curr_x, base_y + y_offset),
+                                value,
+                                font=curr_font,
+                                anchor="lt",
+                                fill=curr_font_color,
+                            )
                         curr_x += self._get_rules_text_fragment_length(value, curr_font)
                 elif kind == "format":
                     if value in ("italic_on", "italic_off"):
@@ -342,8 +345,13 @@ class ModalFrontside(RegularCard):
                         curr_font = curr_main_font
                     continue
                 elif kind == "symbol":
-                    width, height, symbol_image = self._get_symbol_metrics(value, curr_font, font_size)
-                    if symbol_image is not None:
+                    if self._lookup_symbol(value) is None:
+                        if image is not None:
+                            log(f"Unknown placeholder in reminder layer: '{value}'")
+                        continue
+                    width, height = self._get_symbol_size(value, curr_font, font_size)
+                    if image is not None:
+                        _, _, symbol_image = self._get_symbol_metrics(value, curr_font, font_size)
                         image.alpha_composite(
                             symbol_image,
                             (
@@ -351,9 +359,7 @@ class ModalFrontside(RegularCard):
                                 (self.REMINDER_HEIGHT - height) // 2,
                             ),
                         )
-                        curr_x += width + self.RULES_TEXT_MANA_SYMBOL_SPACING
-                    else:
-                        log(f"Unknown placeholder in reminder layer: '{value}'")
+                    curr_x += width + self.RULES_TEXT_MANA_SYMBOL_SPACING
                 elif kind == "color":
                     if value == "end":
                         curr_font_color = self.REMINDER_MANA_HINT_FONT_COLOR
@@ -361,10 +367,17 @@ class ModalFrontside(RegularCard):
                         curr_font_color = value
                 elif kind == "spacing":
                     if value:
-                        curr_x += draw.textlength(value, curr_font)
+                        curr_x += curr_font.getlength(value)
 
-            if curr_x < self.REMINDER_WIDTH - self.reminder_type_x:
-                break
+            return curr_x
+
+        font_size = self.REMINDER_MANA_FONT_SIZE
+        while (
+            font_size > self.REMINDER_MANA_MIN_FONT_SIZE + 1
+            and lay_out_fragments(font_size) >= self.REMINDER_WIDTH - self.reminder_type_x
+        ):
             font_size -= 1
 
+        image = Image.new("RGBA", (self.REMINDER_WIDTH, self.REMINDER_HEIGHT), (0, 0, 0, 0))
+        curr_x = lay_out_fragments(font_size, image)
         self.text_layers.append(Layer(image, (self.REMINDER_X + self.REMINDER_WIDTH - curr_x, self.REMINDER_Y)))

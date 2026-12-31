@@ -90,7 +90,7 @@ Each `_create_*_layer` is responsible for its own control-tag handling (`{skip}`
 `_get_rules_text_layout()` is the most involved code in the project:
 
 1. Split on `{flavor}` / `{divider}` into blocks.
-2. For each font size from max down to min: parse lines into typed fragments, word-wrap them while tracking font/bold/alignment/indent/baseline state, reject if too tall, then check collisions with the P/T box, holo stamp, and reverse P/T box (rejecting for left-aligned lines, re-wrapping narrower for centered lines, shifting right-aligned lines).
+2. Parse the lines into typed fragments. Then for each font size from max down to min: word-wrap them while tracking font/bold/alignment/indent/baseline state, reject if too tall, then check collisions with the P/T box, holo stamp, and reverse P/T box (rejecting for left-aligned lines, re-wrapping narrower for centered lines, shifting right-aligned lines).
 3. Raise `ValueError` if no size fits.
 
 `_create_rules_text_layer()` draws exactly what the layout pass returned. That separation is what lets Saga, Class, Planeswalker, and Dungeon measure their sections before drawing.
@@ -125,7 +125,9 @@ For art above part of the frame, rotated frames, or similar, override `render_ca
 - Numpy-style docstrings with Parameters/Returns on every method; geometry constants grouped under `#` headers.
 - Report problems with `log()` and keep going. A single broken card must never abort the batch.
 - Card-agnostic helpers go in `utils.py`; anything that knows about cards goes on a model class.
-- `constants.py` loads every symbol image at import, once per worker process. Keep it cheap.
+- `constants.py` is imported once per worker process, so keep it cheap. Its symbol images are `LazyImage`s, only opened when first used.
+- Cards are pickled to reach a worker. `RegularCard.__getstate__` sends symbols and symbol tables from `constants.py` by name, so assign them to attributes directly rather than copying them.
+- `load_font` returns shared, cached fonts. Never modify one.
 - Worker results cross the `ProcessPoolExecutor` boundary as `NamedTuple`s and are logged on the main process so output stays ordered.
 - Python 3.12+ is assumed.
 
@@ -223,6 +225,6 @@ Standalone scripts in `tools/`, independent of the main pipeline:
 - The save–mutate–restore idiom is not exception-safe (latent: objects are discarded after one render).
 - `Split._create_type_layer` tests `len(supertypes) > 0` for the second half's type and subtype instead of their own lists.
 - `Dungeon.__init__` performs the entire layout at construction time, so building a dungeon card is expensive even if it's never rendered.
-- `Symbol.size_ratio` accepts a tuple but is annotated as `float`; `Token.__init__` has an unused `footer_largest_index` parameter.
+- `Token.__init__` has an unused `footer_largest_index` parameter.
 - Paths are string-concatenated throughout, with Windows-specific `rfind("\\")` in `capture_art`/`audit_art` that misbehaves on POSIX.
 - No type checking, formatter, or pre-commit hooks are enforced.

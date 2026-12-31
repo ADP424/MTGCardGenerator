@@ -7,21 +7,11 @@ import os
 import re
 import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from contextlib import nullcontext
 from datetime import datetime
 from typing import Callable, NamedTuple
 
-import openpyxl
 from PIL import Image
-
-from model.showcase.pixel.ShortPixel import ShortPixel
-
-try:
-    import gspread
-    from google.oauth2.service_account import Credentials as ServiceAccountCredentials
-
-    GOOGLE_SHEETS_AVAILABLE = True
-except ImportError:
-    GOOGLE_SHEETS_AVAILABLE = False
 
 from constants import (
     ACTIONS,
@@ -54,6 +44,7 @@ from constants import (
     CARD_TILE_HEIGHT,
     CARD_TILE_WIDTH,
     CARD_TITLE,
+    DEFAULT_COMPRESSION_LEVEL,
     FRAME_LAYOUT_EXTRAS_LIST,
     GOOGLE_CREDENTIALS_PATH,
     INPUT_ART_PATH,
@@ -130,6 +121,7 @@ from model.showcase.neon.NeonDynasty import NeonDynasty
 from model.showcase.neon.ShortNeonDynasty import ShortNeonDynasty
 from model.showcase.Pipboy import Pipboy
 from model.showcase.pixel.Pixel import Pixel
+from model.showcase.pixel.ShortPixel import ShortPixel
 from model.showcase.Playtest import Playtest
 from model.showcase.promo.ExtendedPromo import ExtendedPromo
 from model.showcase.promo.OpenHousePromo import OpenHousePromo
@@ -202,10 +194,10 @@ from model.transform.meld.MeldBacksideTop import MeldBacksideTop
 from model.transform.TransformBackside import TransformBackside
 from model.transform.TransformFrontside import TransformFrontside
 from utils import (
+    alpha_composite_clipped,
     cardname_to_filename,
     get_card_key,
     open_image,
-    paste_image,
     str_to_datetime,
     str_to_int,
 )
@@ -281,6 +273,8 @@ def read_rows_from_xlsx(filepath: str, tabs_whitelist: list[str] = None) -> list
             return cell.strftime("%m/%d/%Y")
         return str(cell).strip()
 
+    import openpyxl  # imported here so worker processes, which never read spreadsheets, don't load it
+
     rows = []
     tabs_whitelist_lower = [t.lower() for t in tabs_whitelist] if tabs_whitelist is not None else None
     workbook = openpyxl.load_workbook(filepath, read_only=True, data_only=True)
@@ -328,6 +322,41 @@ def extract_google_spreadsheet_id(id_or_url: str) -> str:
     return id_or_url.strip()
 
 
+def fetch_google_sheet_tabs(spreadsheet, worksheets: list) -> dict[str, list[list[str]]] | None:
+    """
+    Fetch every cell of several worksheets in one request.
+
+    Parameters
+    ----------
+    spreadsheet: gspread.Spreadsheet
+        The spreadsheet the worksheets belong to.
+
+    worksheets: list[gspread.Worksheet]
+        The worksheets to fetch.
+
+    Returns
+    -------
+    dict[str, list[list[str]]] | None
+        Each worksheet's rows by its title, the same as `get_all_values` gives them. None if the
+        request failed, in which case the worksheets should be read one at a time.
+    """
+
+    from gspread.utils import absolute_range_name, fill_gaps
+
+    if len(worksheets) == 0:
+        return {}
+
+    try:
+        response = spreadsheet.values_batch_get([absolute_range_name(worksheet.title) for worksheet in worksheets])
+        return {
+            worksheet.title: fill_gaps(value_range.get("values", [[]]))
+            for worksheet, value_range in zip(worksheets, response["valueRanges"], strict=True)
+        }
+    except Exception as e:
+        log(f"Couldn't fetch every tab at once, so reading them one at a time: {type(e).__name__}: {e}")
+        return None
+
+
 def read_rows_from_google_sheet(
     client,
     spreadsheet_id: str,
@@ -366,12 +395,16 @@ def read_rows_from_google_sheet(
         log(f"Could not open Google Sheet '{spreadsheet_id}': {type(e).__name__}: {e}")
         return rows
 
-    for worksheet in spreadsheet.worksheets():
-        if tabs_whitelist_lower is not None and worksheet.title.lower() not in tabs_whitelist_lower:
-            continue
+    worksheets = [
+        worksheet
+        for worksheet in spreadsheet.worksheets()
+        if tabs_whitelist_lower is None or worksheet.title.lower() in tabs_whitelist_lower
+    ]
+    values_by_tab = fetch_google_sheet_tabs(spreadsheet, worksheets)
 
+    for worksheet in worksheets:
         try:
-            all_values = worksheet.get_all_values()
+            all_values = values_by_tab[worksheet.title] if values_by_tab is not None else worksheet.get_all_values()
         except Exception as e:
             log(f"Error reading tab '{worksheet.title}' in Google Sheet '{spreadsheet_id}': {type(e).__name__}: {e}")
             continue
@@ -458,7 +491,16 @@ def read_all_spreadsheets(
         rows.extend(read_rows_from_xlsx(filepath, tabs_whitelist))
 
     if google_sheets_ids:
-        if not GOOGLE_SHEETS_AVAILABLE:
+        # Imported here so worker processes, which never read spreadsheets, don't load them
+        try:
+            import gspread
+            from google.oauth2.service_account import (
+                Credentials as ServiceAccountCredentials,
+            )
+        except ImportError:
+            gspread = None
+
+        if gspread is None:
             log(
                 "Google Sheets support requires the 'gspread' and 'google-auth' packages. "
                 "Install them with:  pip install gspread google-auth"
@@ -878,15 +920,18 @@ def process_spreadsheets(
                     return True
         return False
 
+    def lowercase_whitelist(whitelist: list[str] | None) -> set[str] | None:
+        return {entry.lower() for entry in whitelist} if whitelist is not None else None
+
+    card_sets_whitelist_lower = lowercase_whitelist(card_sets_whitelist)
+    card_categories_whitelist_lower = lowercase_whitelist(card_categories_whitelist)
+    spellbooks_whitelist_lower = lowercase_whitelist(spellbooks_whitelist)
+
     def card_on_set_whitelist(card_set: str):
-        if card_sets_whitelist is None:
-            return True
-        return card_set.lower() in [set.lower() for set in card_sets_whitelist]
+        return card_sets_whitelist_lower is None or card_set.lower() in card_sets_whitelist_lower
 
     def card_on_category_whitelist(card_category: str):
-        if card_categories_whitelist is None:
-            return True
-        return card_category.lower() in [category.lower() for category in card_categories_whitelist]
+        return card_categories_whitelist_lower is None or card_category.lower() in card_categories_whitelist_lower
 
     def card_within_date_range(card_creation_date: str):
         converted_creation_date = str_to_datetime(card_creation_date, None)
@@ -1015,9 +1060,10 @@ def process_spreadsheets(
                     spellbook_name = line.strip()
                     if len(spellbook_name) == 0:
                         continue
-                    if spellbooks_whitelist is not None and spellbook_name.lower() not in [
-                        spellbook.lower() for spellbook in spellbooks_whitelist
-                    ]:
+                    if (
+                        spellbooks_whitelist_lower is not None
+                        and spellbook_name.lower() not in spellbooks_whitelist_lower
+                    ):
                         continue
 
                     if spellbook_indices.get(spellbook_name, False):
@@ -1025,9 +1071,12 @@ def process_spreadsheets(
                     else:
                         spellbook_indices[spellbook_name] = 1
 
-                    clone_metadata = copy.deepcopy(card.metadata)
+                    # The backsides get rebuilt below, so don't copy those whole cards
+                    clone_metadata = copy.deepcopy(
+                        {key: value for key, value in card.metadata.items() if key != CARD_BACKSIDES}
+                    )
                     clone_backsides = []
-                    for backside in clone_metadata.get(CARD_BACKSIDES, []):
+                    for backside in card.get_metadata(CARD_BACKSIDES, []):
                         clone_backside_metadata = copy.deepcopy(backside.metadata)
                         clone_backside_metadata[CARD_CATEGORY] = spellbook_name
                         clone_backside_metadata[CARD_SPELLBOOK] = spellbook_name
@@ -1094,7 +1143,7 @@ def render_card_to_image(card: RegularCard, card_key: str, render_size: tuple[in
         final_card = card.render_card()
         if final_card.width > final_card.height:
             final_card = final_card.transpose(Image.Transpose.ROTATE_90)
-        if render_size is not None:
+        if render_size is not None and tuple(render_size) != final_card.size:
             resized_card = final_card.resize(render_size)
             final_card.close()
             final_card = resized_card
@@ -1109,7 +1158,12 @@ class RenderResult(NamedTuple):
     backside_results: list[tuple[str, str | None]]
 
 
-def _render_top_level_card(output_path: str, card: RegularCard, render_size: tuple[int, int] = None) -> RenderResult:
+def _render_top_level_card(
+    output_path: str,
+    card: RegularCard,
+    render_size: tuple[int, int] = None,
+    compression_level: int = DEFAULT_COMPRESSION_LEVEL,
+) -> RenderResult:
 
     def render_one(c: RegularCard) -> tuple[str, str | None]:
         key = get_card_key(
@@ -1124,7 +1178,7 @@ def _render_top_level_card(output_path: str, card: RegularCard, render_size: tup
         if result.error is not None:
             return key, result.error
 
-        result.image.save(f"{output_path}/{cardname_to_filename(key)}.png")
+        result.image.save(f"{output_path}/{cardname_to_filename(key)}.png", compress_level=compression_level)
         result.image.close()
         return key, None
 
@@ -1147,34 +1201,76 @@ def _log_render_result(result: RenderResult):
     decrease_log_indent()
 
 
+def _render_card_group(
+    work_items: list[tuple[str, RegularCard]],
+    render_size: tuple[int, int] = None,
+    compression_level: int = DEFAULT_COMPRESSION_LEVEL,
+) -> list[RenderResult]:
+    return [
+        _render_top_level_card(output_path, card, render_size, compression_level) for output_path, card in work_items
+    ]
+
+
+def _group_work_items(work_items: list[tuple[str, RegularCard]]) -> list[list[tuple[str, RegularCard]]]:
+    """
+    Split cards into groups that should each be rendered by one worker process. The cards of a global
+    dungeon are all cropped from one shared image, so splitting them up would render it once per card.
+    """
+
+    groups: dict[int, list[tuple[str, RegularCard]]] = {}
+    for output_path, card in work_items:
+        is_dungeon_part = isinstance(card, ExpandedDungeonGlobal) and card.primary is not None
+        groups.setdefault(id(card.primary if is_dungeon_part else card), []).append((output_path, card))
+    return list(groups.values())
+
+
 def _render_cards_parallel(
-    work_items: list[tuple[str, RegularCard]], workers: int, render_size: tuple[int, int] = None
+    executor: ProcessPoolExecutor,
+    work_items: list[tuple[str, RegularCard]],
+    render_size: tuple[int, int] = None,
+    compression_level: int = DEFAULT_COMPRESSION_LEVEL,
 ):
-    with ProcessPoolExecutor(max_workers=workers) as executor:
-        futures = [
-            executor.submit(_render_top_level_card, output_path, card, render_size) for output_path, card in work_items
-        ]
-        for future in as_completed(futures):
-            _log_render_result(future.result())
+    futures = [
+        executor.submit(_render_card_group, group, render_size, compression_level)
+        for group in _group_work_items(work_items)
+    ]
+    for future in as_completed(futures):
+        for result in future.result():
+            _log_render_result(result)
 
 
-def render_cards(card_sets: dict[str, dict[str, RegularCard]], render_size: tuple[int, int] = None, workers: int = 1):
-    for card_set, spreadsheet in card_sets.items():
-        output_path = f"{OUTPUT_CARDS_PATH}/{card_set}"
-        log(f"Processing set at '{output_path}'...")
-        increase_log_indent()
+def _create_executor(workers: int) -> ProcessPoolExecutor | nullcontext:
+    """
+    Create the worker processes to share between every set in a run, or a context that gives None if
+    `workers` is 1 (sequential).
+    """
 
-        work_items = [(output_path, card) for card in spreadsheet.values()]
+    return ProcessPoolExecutor(max_workers=workers) if workers > 1 else nullcontext()
 
-        if workers <= 1:
-            for item_output_path, card in work_items:
-                _log_render_result(_render_top_level_card(item_output_path, card, render_size))
-        else:
-            _render_cards_parallel(work_items, workers, render_size)
 
-        decrease_log_indent()
+def render_cards(
+    card_sets: dict[str, dict[str, RegularCard]],
+    render_size: tuple[int, int] = None,
+    workers: int = 1,
+    compression_level: int = DEFAULT_COMPRESSION_LEVEL,
+):
+    with _create_executor(workers) as executor:
+        for card_set, spreadsheet in card_sets.items():
+            output_path = f"{OUTPUT_CARDS_PATH}/{card_set}"
+            log(f"Processing set at '{output_path}'...")
+            increase_log_indent()
 
-        log()
+            work_items = [(output_path, card) for card in spreadsheet.values()]
+
+            if executor is None:
+                for item_output_path, card in work_items:
+                    _log_render_result(_render_top_level_card(item_output_path, card, render_size, compression_level))
+            else:
+                _render_cards_parallel(executor, work_items, render_size, compression_level)
+
+            decrease_log_indent()
+
+            log()
 
 
 def parse_tile_num_filter(
@@ -1285,6 +1381,7 @@ def render_tile_work_item(
     columns: int,
     card_width: int,
     card_height: int,
+    compression_level: int = DEFAULT_COMPRESSION_LEVEL,
 ) -> TileResult:
     tile_image = Image.new("RGBA", (tile_image_width, tile_image_height), (0, 0, 0, 0))
     card_outcomes: list[CardTileOutcome] = []
@@ -1296,12 +1393,12 @@ def render_tile_work_item(
             card_outcomes.append(CardTileOutcome(slot.card_key, False, result.error))
             continue
 
-        tile_image = paste_image(result.image, tile_image, (col * card_width, row * card_height))
+        alpha_composite_clipped(tile_image, result.image, (col * card_width, row * card_height))
         result.image.close()
         card_outcomes.append(CardTileOutcome(slot.card_key, True, None))
 
     os.makedirs(os.path.dirname(item.output_file_path), exist_ok=True)
-    tile_image.save(item.output_file_path)
+    tile_image.save(item.output_file_path, compress_level=compression_level)
     tile_image.close()
 
     return TileResult(item.output_file_path, item.card_set, item.card_category, item.tile_num, card_outcomes)
@@ -1324,6 +1421,7 @@ def render_tiled_cards(
     render_size: tuple[int, int] = None,
     tile_size: tuple[int, int] = None,
     workers: int = 1,
+    compression_level: int = DEFAULT_COMPRESSION_LEVEL,
 ):
     card_width, card_height = render_size if render_size is not None else (CARD_TILE_WIDTH, CARD_TILE_HEIGHT)
     max_tiling_width, max_tiling_height = tile_size if tile_size is not None else (MAX_TILING_WIDTH, MAX_TILING_HEIGHT)
@@ -1335,37 +1433,26 @@ def render_tiled_cards(
     tile_num_pairs, max_tile_num = parse_tile_num_filter(tile_nums)
     work_items_by_set = compute_tile_work_items(card_sets, tile_num_pairs, max_tile_num, cards_per_tile)
 
-    for card_set in card_sets:
-        output_path = f"{OUTPUT_TILES_PATH}/{card_set}"
-        log(f"Processing set at '{output_path}'...")
-        increase_log_indent()
+    tile_args = (tile_image_width, tile_image_height, columns, card_width, card_height, compression_level)
 
-        items = work_items_by_set.get(card_set, [])
-        if workers <= 1:
-            for item in items:
-                _log_tile_result(
-                    render_tile_work_item(item, tile_image_width, tile_image_height, columns, card_width, card_height)
-                )
-        else:
-            with ProcessPoolExecutor(max_workers=workers) as executor:
-                futures = [
-                    executor.submit(
-                        render_tile_work_item,
-                        item,
-                        tile_image_width,
-                        tile_image_height,
-                        columns,
-                        card_width,
-                        card_height,
-                    )
-                    for item in items
-                ]
+    with _create_executor(workers) as executor:
+        for card_set in card_sets:
+            output_path = f"{OUTPUT_TILES_PATH}/{card_set}"
+            log(f"Processing set at '{output_path}'...")
+            increase_log_indent()
+
+            items = work_items_by_set.get(card_set, [])
+            if executor is None:
+                for item in items:
+                    _log_tile_result(render_tile_work_item(item, *tile_args))
+            else:
+                futures = [executor.submit(render_tile_work_item, item, *tile_args) for item in items]
                 for future in as_completed(futures):
                     _log_tile_result(future.result())
 
-        decrease_log_indent()
+            decrease_log_indent()
 
-        log()
+            log()
 
 
 def capture_art(card_sets: dict[str, dict[str, RegularCard]]):
@@ -1521,7 +1608,7 @@ def audit_art(card_sets: dict[str, dict[str, RegularCard]]):
         log(f"Finding cards from the set without art in '{art_path}'...")
         increase_log_indent()
 
-        card_filenames = []
+        card_filenames = set()
 
         def check_card_art(card: RegularCard):
             card_title = card.get_metadata(CARD_TITLE)
@@ -1533,11 +1620,11 @@ def audit_art(card_sets: dict[str, dict[str, RegularCard]]):
 
             card_frame_layout = card.get_metadata(CARD_FRAME_LAYOUT).lower()
             if "full text" in card_frame_layout or "monopoly" in card_frame_layout:
-                card_filenames.append(card_filename)
+                card_filenames.add(card_filename)
                 return
 
             if os.path.isfile(card_path):
-                card_filenames.append(card_filename)
+                card_filenames.add(card_filename)
             elif card.find_art_path()[0] is None:
                 log(f"No card art with filename '{card_filename}' for '{card_key}' in '{art_path}'...")
 
@@ -1583,6 +1670,7 @@ def main(
     render_size: tuple[int, int] = None,
     tile_size: tuple[int, int] = None,
     workers: int = 1,
+    compression_level: int = DEFAULT_COMPRESSION_LEVEL,
 ):
     """
     Run the program.
@@ -1653,6 +1741,10 @@ def main(
     workers: int, default: 1
         Number of worker processes to use in parallel for the 'render' and 'tile' actions.
         Defaults to 1 (sequential).
+
+    compression_level: int, default: 6
+        How hard to compress the PNGs from the 'render' and 'tile' actions, from 0 (fastest, largest
+        files) to 9 (slowest, smallest files). PNGs are lossless, so this never affects image quality.
     """
 
     sort_by: tuple[tuple[str, Callable], tuple[str, Callable], tuple[str, Callable]] = None
@@ -1689,10 +1781,17 @@ def main(
     )
     if action == ACTIONS[0]:
         log("Rendering cards...")
-        render_cards(card_sets, render_size=render_size, workers=workers)
+        render_cards(card_sets, render_size=render_size, workers=workers, compression_level=compression_level)
     elif action == ACTIONS[1]:
         log("Tiling cards...")
-        render_tiled_cards(card_sets, tile_nums, render_size=render_size, tile_size=tile_size, workers=workers)
+        render_tiled_cards(
+            card_sets,
+            tile_nums,
+            render_size=render_size,
+            tile_size=tile_size,
+            workers=workers,
+            compression_level=compression_level,
+        )
     elif action == ACTIONS[2]:
         log("Capturing art from existing cards...")
         capture_art(card_sets)
@@ -1909,6 +2008,19 @@ if __name__ == "__main__":
         ),
         dest="workers",
     )
+    parser.add_argument(
+        "-cl",
+        "--compression-level",
+        type=int,
+        choices=range(10),
+        default=settings.get("compression_level", DEFAULT_COMPRESSION_LEVEL),
+        help=(
+            "How hard to compress output PNGs, from 0 (fastest, largest files) to 9 (slowest, smallest files). "
+            f"Never affects image quality. Defaults to {DEFAULT_COMPRESSION_LEVEL}. "
+            "Affects the 'render' and 'tile' actions."
+        ),
+        dest="compression_level",
+    )
 
     args = parser.parse_args()
     main(
@@ -1930,4 +2042,5 @@ if __name__ == "__main__":
         tuple(args.render_size) if args.render_size is not None else None,
         tuple(args.tile_size) if args.tile_size is not None else None,
         args.workers,
+        args.compression_level,
     )

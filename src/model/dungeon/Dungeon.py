@@ -2004,7 +2004,7 @@ class Dungeon(RegularCard):
                     if value:
                         width += self._get_rules_text_fragment_length(value, fragment_font)
                 elif kind == "symbol":
-                    symbol_width, _, _ = self._get_symbol_metrics(value, fragment_font, font_size)
+                    symbol_width, _ = self._get_symbol_size(value, fragment_font, font_size)
                     width += symbol_width + self.RULES_TEXT_MANA_SYMBOL_SPACING
             return int(width)
 
@@ -2179,7 +2179,10 @@ class Dungeon(RegularCard):
                     if mask is None:
                         log(f"Invalid frame path '{mask_path}'.")
                         continue
-                    combined = ImageChops.multiply(combined, mask.convert("RGBA").getchannel("A").resize(texture.size))
+                    mask_alpha = mask.getchannel("A")
+                    if mask_alpha.size != texture.size:
+                        mask_alpha = mask_alpha.resize(texture.size)
+                    combined = ImageChops.multiply(combined, mask_alpha)
                 texture = apply_alpha_mask(texture, combined)
 
             target_size = (self.CARD_WIDTH, self.CARD_HEIGHT)

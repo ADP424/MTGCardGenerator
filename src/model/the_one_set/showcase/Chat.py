@@ -535,6 +535,15 @@ class Chat(RegularCard):
             result += f"{{{key}:{value}}}"
         return result
 
+    def _get_symbol_size(self, token, font, font_size):
+        """
+        Return the width and height of the given token's image, scaled to the current font size.
+        """
+
+        if Chat.CHAT_TITLE_TOKEN_PATTERN.fullmatch(token.strip()) is not None:
+            return self._get_symbol_metrics(token, font, font_size)[:2]
+        return super()._get_symbol_size(token, font, font_size)
+
     def _get_symbol_metrics(self, token, font, font_size, tint_color=None):
         """
         Return the width, height, and image scaled to the current font size for the given token.

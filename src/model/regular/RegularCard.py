@@ -1,8 +1,11 @@
 ﻿import os
 import re
+from collections.abc import Iterator, Mapping
+from functools import lru_cache
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont
 
+import constants
 from constants import (
     ARTIST_BRUSH,
     BELEREN_BOLD,
@@ -55,17 +58,124 @@ from constants import (
 )
 from log import log
 from model.Layer import Layer
+from model.Symbol import Symbol
 from utils import (
     add_drop_shadow,
+    alpha_composite_clipped,
     apply_alpha_mask,
     cardname_to_filename,
     draw_text,
     get_card_key,
     load_font,
     open_image,
-    paste_image,
     replace_ticks,
 )
+
+# Matches a {DIRECTIVE}...{/DIRECTIVE} or {DIRECTIVE}...{\DIRECTIVE} block for any key of `DIRECTIVE_FONTS`
+_FONT_DIRECTIVE_NAMES = sorted(DIRECTIVE_FONTS, key=len, reverse=True)
+_FONT_DIRECTIVE_PATTERN = re.compile(
+    r"\{(" + "|".join(re.escape(name) for name in _FONT_DIRECTIVE_NAMES) + r")\}(.*?)(?:\{/\1\}|\{\\\1\})",
+    re.DOTALL | re.IGNORECASE,
+)
+
+# The names of the symbols and symbol tables in `constants`, by id (see `RegularCard.__getstate__`)
+_CONSTANT_NAMES = {
+    id(value): name for name, value in vars(constants).items() if name.isupper() and isinstance(value, (Symbol, dict))
+}
+
+
+class _ConstantReference:
+    """
+    Stands in for a value from `constants` in a pickled card.
+    """
+
+    def __init__(self, name: str):
+        self.name = name
+
+
+@lru_cache(maxsize=2048)
+def _load_fallback_font(
+    primary_font_path: str, font_size: int, italic: bool, directive: str
+) -> tuple[ImageFont.FreeTypeFont, int]:
+    """
+    Load one directive's fallback font (see `DIRECTIVE_FONTS`) at a size that visually matches
+    `primary_font_path` at `font_size`.
+
+    Parameters
+    ----------
+    primary_font_path: str
+        Path to the main font to visually match.
+
+    font_size: int
+        The nominal font size the primary font is being drawn at.
+
+    italic: bool
+        Whether to use the directive's italic font, if it has one.
+
+    directive: str
+        The directive name (a key of `DIRECTIVE_FONTS`).
+
+    Returns
+    -------
+    tuple[FreeTypeFont, int]
+        The font, and the y-offset that lines its baseline up with the primary font's.
+    """
+
+    primary_font = load_font(primary_font_path, font_size)
+    primary_cap_height = RegularCard._probe_cap_height(primary_font)
+    if primary_cap_height is None or primary_cap_height <= 0:
+        primary_ascent, primary_descent = primary_font.getmetrics()
+        primary_cap_height = primary_ascent - primary_descent
+
+    regular_path, italic_path = DIRECTIVE_FONTS[directive]
+    path = italic_path if (italic and italic_path is not None) else regular_path
+
+    probe_font = load_font(path, font_size)
+    probe_cap_height = RegularCard._probe_cap_height(probe_font)
+    if probe_cap_height is not None and probe_cap_height > 0:
+        scale = primary_cap_height / probe_cap_height
+    else:
+        probe_ascent, probe_descent = probe_font.getmetrics()
+        probe_font_metric = probe_ascent - probe_descent
+        scale = primary_cap_height / probe_font_metric if probe_font_metric > 0 else 1.0
+
+    adjusted_size = max(1, round(font_size * scale))
+    fallback_font = probe_font if adjusted_size == font_size else load_font(path, adjusted_size)
+    return fallback_font, primary_font.getmetrics()[0] - fallback_font.getmetrics()[0]
+
+
+class FallbackFonts(Mapping):
+    """
+    Maps each directive name (e.g. "ucs", "emoji", "jp") to its fallback font, sized to match a primary font.
+    Each font is only loaded when it's looked up, since most cards use none of them.
+    """
+
+    def __init__(self, primary_font_path: str, font_size: int, italic: bool = False):
+        self._key = (primary_font_path, font_size, italic)
+
+    def __getitem__(self, directive: str) -> ImageFont.FreeTypeFont:
+        return _load_fallback_font(*self._key, directive)[0]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(DIRECTIVE_FONTS)
+
+    def __len__(self) -> int:
+        return len(DIRECTIVE_FONTS)
+
+
+@lru_cache(maxsize=256)
+def _get_mana_cost_font_size(font_path: str, symbol_size: int) -> int:
+    """
+    Get the largest font size whose capital letters are no taller than a mana symbol.
+    """
+
+    font_size = symbol_size * 2
+    while font_size > 1:
+        bbox = load_font(font_path, font_size).getbbox("M")
+        if (bbox[3] - bbox[1]) <= symbol_size:
+            break
+        font_size -= 1
+    return font_size
 
 
 class RegularCard:
@@ -114,10 +224,6 @@ class RegularCard:
         self.collector_layers = collector_layers if collector_layers is not None else []
         self.text_layers = text_layers if text_layers is not None else []
         self.overlay_layers = overlay_layers if overlay_layers is not None else []
-
-        # Caches to save memory on font spacing calculations
-        self._fallback_font_cache: dict[tuple[str, int, bool], dict[str, ImageFont.FreeTypeFont]] = {}
-        self._fallback_font_y_offset_cache: dict[tuple[str, int, bool, str], int] = {}
 
         # Overall Card
         self.CARD_WIDTH = 2010
@@ -262,6 +368,25 @@ class RegularCard:
         # Set when mana cost layer is made to help with title spacing
         self.mana_cost_x = float("inf")
 
+    def __getstate__(self) -> dict:
+        """
+        Swap symbols and symbol tables from `constants` for their names when pickling (or deep copying)
+        the card, so they aren't copied each time.
+        """
+
+        return {
+            key: _ConstantReference(_CONSTANT_NAMES[id(value)]) if id(value) in _CONSTANT_NAMES else value
+            for key, value in self.__dict__.items()
+        }
+
+    def __setstate__(self, state: dict):
+        self.__dict__.update(
+            {
+                key: getattr(constants, value.name) if isinstance(value, _ConstantReference) else value
+                for key, value in state.items()
+            }
+        )
+
     def create_layers(
         self,
         create_art_layer: bool = True,
@@ -372,12 +497,8 @@ class RegularCard:
 
     def _paste_layer(self, layer: "Layer", composite_image: Image.Image, close_images: bool) -> Image.Image:
         """
-        Paste a single layer onto the composite image, scaling it up/down first if it carries a
-        `base_size` that doesn't match this card's own canvas size. Frame images are stored at
-        whatever resolution their family was authored at (e.g. the legacy 1500x2100, or the newer
-        2010x2814), so mixing frames from different families on one card (e.g. a 2010x2814
-        legendary crown over a 1500x2100 token frame) requires scaling each one individually, right
-        before compositing, by the ratio between its own family size and this card's canvas size.
+        Paste a single layer onto the image, scaling it up/down first if it carries a
+        `base_size` that doesn't match this card's own canvas size.
 
         Parameters
         ----------
@@ -385,7 +506,7 @@ class RegularCard:
             The layer to paste. Scaled in place first if `layer.base_size` requires it.
 
         composite_image: Image
-            The image to paste `layer` onto.
+            The RGBA image to paste `layer` onto. May be modified in place, so use the returned image instead.
 
         close_images: bool
             Whether to close `layer.image` (and clear the reference) after pasting.
@@ -404,7 +525,17 @@ class RegularCard:
             layer.image = layer.image.resize(scaled_size, resample=Image.Resampling.HAMMING)
             layer.position = (round(layer.position[0] * scale_x), round(layer.position[1] * scale_y))
 
-        composite_image = paste_image(layer.image, composite_image, layer.position)
+        if layer.image is not None:
+            image = layer.image if layer.image.mode == "RGBA" else layer.image.convert("RGBA")
+            bounding_box = image.getbbox()
+            if bounding_box == (0, 0, *composite_image.size) and tuple(layer.position) == (0, 0):
+                composite_image = Image.alpha_composite(composite_image, image)
+            elif bounding_box is not None:
+                # Only blend the part of the card the layer actually covers
+                x, y = layer.position
+                position = (x + bounding_box[0], y + bounding_box[1])
+                alpha_composite_clipped(composite_image, image.crop(bounding_box), position)
+
         if close_images and layer.image:
             layer.image.close()
             layer.image = None
@@ -608,9 +739,6 @@ class RegularCard:
     def _create_frame_layers(self):
         """
         Append every frame layer to the card based on `self.metadata`.
-
-        Each newline-separated frame path may carry directives, e.g. "chat/window{offset:(50, 70)}".
-        Directives may be placed before or after the path. Offsets on mask lines are ignored.
         """
 
         card_frames = self.get_metadata(CARD_FRAMES)
@@ -619,7 +747,7 @@ class RegularCard:
 
         pending_masks: list[Image.Image] = []
 
-        before = True  # tracks if we've hit "{end}" yet, meaning frames to render AFTER text
+        before = True  # tracks if it's hit "{end}" yet, meaning frames to render after text
         for frame_line in card_frames.split("\n"):
             frame_line, directives = self._extract_directives(frame_line)
             offset = self._get_directive_offset(directives)
@@ -643,7 +771,9 @@ class RegularCard:
             if len(pending_masks) > 0:
                 combined_mask = Image.new("L", frame.size, 255)
                 for mask in pending_masks:
-                    base = mask.getchannel("A").resize(frame.size)
+                    base = mask.getchannel("A")
+                    if base.size != frame.size:
+                        base = base.resize(frame.size)
                     combined_mask = ImageChops.multiply(combined_mask, base)
 
                 # Preserves the r, g, b and alpha separation to prevent banding
@@ -738,7 +868,7 @@ class RegularCard:
 
     def _create_rarity_symbol_layer(self):
         """
-        Process MTG mana cost into the mana cost header, exchanging mana placeholders for symbols,
+        Process mana cost into the mana cost header, exchanging mana placeholders for symbols,
         and append it to `self.text_layers`.
         """
 
@@ -801,7 +931,8 @@ class RegularCard:
         layers = self.collector_layers if not overlay else self.overlay_layers
         layers.append(Layer(rarity_symbol, (self.SET_SYMBOL_X, self.SET_SYMBOL_Y)))
 
-    def _probe_cap_height(self, font: ImageFont.FreeTypeFont) -> int | None:
+    @staticmethod
+    def _probe_cap_height(font: ImageFont.FreeTypeFont) -> int | None:
         """
         Measure a font's capital-letter cap height using the 'H' glyph, or return None if 'H' isn't
         a real glyph in this font.
@@ -881,13 +1012,13 @@ class RegularCard:
         primary_font_path: str,
         font_size: int,
         italic: bool = False,
-    ) -> dict[str, ImageFont.FreeTypeFont]:
+    ) -> FallbackFonts:
         """
-        Load every directive fallback font (see `DIRECTIVE_FONTS`) at a size that visually matches
+        Get every directive fallback font (see `DIRECTIVE_FONTS`) at a size that visually matches
         `primary_font_path` at `font_size`, for use with `_split_ucs_chunks`/`_draw_ucs_chunks`/
         `_get_ucs_chunks_length` and the rules-text fragment wrapper.
 
-        Results are cached per (primary_font_path, font_size, italic) since this is called from
+        Each font is loaded (and cached) the first time it's looked up, since this is called from
         inside per-font-size retry loops that run on every card render.
 
         Parameters
@@ -904,43 +1035,11 @@ class RegularCard:
 
         Returns
         -------
-        dict[str, FreeTypeFont]
-            Maps each directive name (e.g. "ucs", "emoji", "jp") to its loaded, size-adjusted font.
+        FallbackFonts
+            Maps each directive name (e.g. "ucs", "emoji", "jp") to its size-adjusted font.
         """
 
-        cache_key = (primary_font_path, font_size, italic)
-        cached = self._fallback_font_cache.get(cache_key)
-        if cached is not None:
-            return cached
-
-        primary_font = load_font(primary_font_path, font_size)
-        primary_cap_height = self._probe_cap_height(primary_font)
-        if primary_cap_height is None or primary_cap_height <= 0:
-            primary_ascent, primary_descent = primary_font.getmetrics()
-            primary_cap_height = primary_ascent - primary_descent
-
-        fonts: dict[str, ImageFont.FreeTypeFont] = {}
-        for directive, (regular_path, italic_path) in DIRECTIVE_FONTS.items():
-            path = italic_path if (italic and italic_path is not None) else regular_path
-
-            probe_font = load_font(path, font_size)
-            probe_cap_height = self._probe_cap_height(probe_font)
-            if probe_cap_height is not None and probe_cap_height > 0:
-                scale = primary_cap_height / probe_cap_height
-            else:
-                probe_ascent, probe_descent = probe_font.getmetrics()
-                probe_font_metric = probe_ascent - probe_descent
-                scale = primary_cap_height / probe_font_metric if probe_font_metric > 0 else 1.0
-
-            adjusted_size = max(1, round(font_size * scale))
-            fallback_font = probe_font if adjusted_size == font_size else load_font(path, adjusted_size)
-            fonts[directive] = fallback_font
-
-            y_offset = primary_font.getmetrics()[0] - fallback_font.getmetrics()[0]
-            self._fallback_font_y_offset_cache[(primary_font_path, font_size, italic, directive)] = y_offset
-
-        self._fallback_font_cache[cache_key] = fonts
-        return fonts
+        return FallbackFonts(primary_font_path, font_size, italic)
 
     def _fallback_font_y_offset(
         self,
@@ -973,13 +1072,7 @@ class RegularCard:
             The y-offset to add to the fallback-font fragment's draw position.
         """
 
-        cache_key = (primary_font_path, font_size, italic, directive)
-        offset = self._fallback_font_y_offset_cache.get(cache_key)
-        if offset is None:
-            # Ensure the fonts (and offsets) for this key are loaded, then retry.
-            self._load_fallback_fonts(primary_font_path, font_size, italic)
-            offset = self._fallback_font_y_offset_cache.get(cache_key, 0)
-        return offset
+        return _load_fallback_font(primary_font_path, font_size, italic, directive)[1]
 
     def _split_ucs_chunks(
         self,
@@ -988,10 +1081,7 @@ class RegularCard:
         fallback_fonts: dict[str, ImageFont.FreeTypeFont],
     ) -> list[tuple[str, ImageFont.FreeTypeFont, str | None]]:
         """
-        Split text into normal chunks and directive fallback-font chunks (see `DIRECTIVE_FONTS`),
-        i.e. text wrapped in `{DIRECTIVE}...{/DIRECTIVE}` or `{DIRECTIVE}...{\\DIRECTIVE}` blocks
-        where DIRECTIVE is any key of `DIRECTIVE_FONTS` (e.g. UCS for general Unicode fallback,
-        EMOJI for emoji, JP/KR/SC/TC/ARABIC/... for specific scripts).
+        Split text into normal chunks and directive fallback-font chunks.
 
         Parameters
         ----------
@@ -1013,28 +1103,21 @@ class RegularCard:
             otherwise.
         """
 
-        directive_names = sorted(fallback_fonts.keys(), key=len, reverse=True)
-        if not directive_names:
-            return [(text, primary_font, None)]
-        alternation = "|".join(re.escape(name) for name in directive_names)
+        if "{" not in text:
+            return [(text, primary_font, None)] if len(text) > 0 else []
 
         # A directive open tag without a corresponding close tag means do it for the rest of the text
         lower_text = text.lower()
-        for name in directive_names:
+        for name in _FONT_DIRECTIVE_NAMES:
             open_tag = f"{{{name}}}"
             close_tag_slash = f"{{/{name}}}"
             close_tag_backslash = f"{{\\{name}}}"
             if lower_text.count(open_tag) > (lower_text.count(close_tag_slash) + lower_text.count(close_tag_backslash)):
                 text += close_tag_slash
 
-        pattern = re.compile(
-            r"\{(" + alternation + r")\}(.*?)(?:\{/\1\}|\{\\\1\})",
-            re.DOTALL | re.IGNORECASE,
-        )
-
         chunks: list[tuple[str, ImageFont.FreeTypeFont, str | None]] = []
         last_index = 0
-        for match in pattern.finditer(text):
+        for match in _FONT_DIRECTIVE_PATTERN.finditer(text):
             start, end = match.span()
 
             if start > last_index:
@@ -1382,13 +1465,7 @@ class RegularCard:
         image = Image.new("RGBA", (self.TITLE_BOX_WIDTH, self.TITLE_BOX_HEIGHT), (0, 0, 0, 0))
 
         # Compute the font size in line with MANA_COST_SYMBOL_SIZE
-        _text_font_size = self.MANA_COST_SYMBOL_SIZE * 2
-        while _text_font_size > 1:
-            _f = load_font(self.MANA_COST_TEXT_FONT, _text_font_size)
-            _bbox = _f.getbbox("M")
-            if (_bbox[3] - _bbox[1]) <= self.MANA_COST_SYMBOL_SIZE:
-                break
-            _text_font_size -= 1
+        _text_font_size = _get_mana_cost_font_size(self.MANA_COST_TEXT_FONT, self.MANA_COST_SYMBOL_SIZE)
         _mana_text_font = load_font(self.MANA_COST_TEXT_FONT, _text_font_size)
 
         # Each element is (image, is_text_token) so spacing logic can differentiate
@@ -1736,6 +1813,39 @@ class RegularCard:
         new_text = re.sub("{ln}", "\n", new_text, flags=re.IGNORECASE)
         return new_text
 
+    def _get_symbol_size(self, token: str, font: ImageFont.FreeTypeFont, font_size: int) -> tuple[int, int]:
+        """
+        Return the width and height `_get_symbol_metrics` would, without making the symbol's image.
+        Override both together.
+
+        Parameters
+        ----------
+        token: str
+            The token to convert to an image via `SYMBOL_PLACEHOLDER_KEY`.
+
+        font: FreeTypeFont
+            The font to write the placeholder with, should no symbol be found.
+
+        font_size: int
+            The font size to scale the symbols to.
+
+        Returns
+        -------
+        tuple[int, int]
+            The (width, height) of the symbol, or of its text placeholder if no symbol was found.
+        """
+
+        symbol = self._lookup_symbol(token)
+        if symbol is None:
+            return int(font.getlength(f"[{token}]")), font_size
+
+        scale = self.RULES_TEXT_MANA_SYMBOL_SCALE * font_size / symbol.image.height
+        return symbol.get_formatted_size(
+            int(symbol.image.width * scale),
+            int(symbol.image.height * scale),
+            int(self.RULES_TEXT_OUTLINE_RELATIVE_SIZE * font_size),
+        )
+
     def _get_symbol_metrics(
         self,
         token: str,
@@ -1946,8 +2056,6 @@ class RegularCard:
             italic_font: ImageFont.FreeTypeFont,
             fallback_fonts: dict[str, ImageFont.FreeTypeFont],
             italic_fallback_fonts: dict[str, ImageFont.FreeTypeFont],
-            fallback_y_offsets: dict[str, int],
-            italic_fallback_y_offsets: dict[str, int],
             italic_main_y_offset: int,
             get_line_max_width=lambda align: max_line_width,
             starting_align: str = "left",
@@ -1957,6 +2065,11 @@ class RegularCard:
             Split the lines into individual words and symbols, then wrap them so that they fit within
             the max width for each line's alignment.
             """
+
+            def get_fallback_font(directive: str, is_italic: bool) -> tuple[ImageFont.FreeTypeFont, int]:
+                font_path = self.RULES_TEXT_FONT_ITALICS if is_italic else self.RULES_TEXT_FONT
+                fonts = italic_fallback_fonts if is_italic else fallback_fonts
+                return fonts[directive], self._fallback_font_y_offset(font_path, font_size, is_italic, directive)
 
             lines = []
             curr_fragment = []
@@ -1990,6 +2103,7 @@ class RegularCard:
                 Start a new line. If `connected_width` (the width of the piece about to be added) is given,
                 bring the unspaced run it's attached to along with it, unless they can't fit on one line.
                 """
+
                 nonlocal curr_fragment, curr_width, curr_line_width, curr_align
                 old_fragment = curr_fragment
                 run_width = curr_width - word_start_width
@@ -2004,6 +2118,7 @@ class RegularCard:
                     curr_fragment.append(("indent", indent, curr_font, curr_y_offset, curr_bold))
                 run_start = word_start
                 mark_word_start()
+
                 if (
                     connected_width is not None
                     and has_text_before_run
@@ -2022,10 +2137,7 @@ class RegularCard:
                             curr_y_offset = italic_main_y_offset if value == "italic_on" else 0
                         else:
                             is_italic = curr_main_font is italic_font
-                            active_fallback_fonts = italic_fallback_fonts if is_italic else fallback_fonts
-                            active_y_offsets = italic_fallback_y_offsets if is_italic else fallback_y_offsets
-                            curr_font = active_fallback_fonts[curr_directive]
-                            curr_y_offset = active_y_offsets[curr_directive]
+                            curr_font, curr_y_offset = get_fallback_font(curr_directive, is_italic)
                     elif value in ("bold_on", "bold_off"):
                         curr_bold = value == "bold_on"
                     elif value in ("nobreak_on", "nobreak_off"):
@@ -2033,10 +2145,7 @@ class RegularCard:
                     elif value.startswith("fallback_on:"):
                         curr_directive = value.split(":", 1)[1]
                         is_italic = curr_main_font is italic_font
-                        active_fallback_fonts = italic_fallback_fonts if is_italic else fallback_fonts
-                        active_y_offsets = italic_fallback_y_offsets if is_italic else fallback_y_offsets
-                        curr_font = active_fallback_fonts[curr_directive]
-                        curr_y_offset = active_y_offsets[curr_directive]
+                        curr_font, curr_y_offset = get_fallback_font(curr_directive, is_italic)
                     elif value == "fallback_off":
                         curr_directive = None
                         curr_font = curr_main_font
@@ -2057,7 +2166,7 @@ class RegularCard:
                         indent = 0
                         go_to_newline()
                         continue
-                    width, _, _ = self._get_symbol_metrics(value, curr_font, font_size)
+                    width, _ = self._get_symbol_size(value, curr_font, font_size)
                     if curr_fragment and curr_width + width > curr_line_width:
                         go_to_newline(None if curr_nobreak else width)
                     curr_fragment.append(("symbol", value, curr_font, curr_y_offset, curr_bold))
@@ -2125,20 +2234,16 @@ class RegularCard:
                 lines.append((curr_align, [("text", "", curr_font, curr_y_offset, curr_bold)]))
             return lines
 
+        parsed_blocks = [
+            (text_type, [parse_fragments(line) for line in raw_text.split("\n")])
+            for text_type, raw_text in rules_text_blocks
+        ]
+
         for font_size in range(self.RULES_TEXT_MAX_FONT_SIZE, self.RULES_TEXT_MIN_FONT_SIZE - 1, -1):
             rules_font = load_font(self.RULES_TEXT_FONT, font_size)
             italics_font = load_font(self.RULES_TEXT_FONT_ITALICS, font_size)
             fallback_fonts = self._load_fallback_fonts(self.RULES_TEXT_FONT, font_size, italic=False)
             italic_fallback_fonts = self._load_fallback_fonts(self.RULES_TEXT_FONT_ITALICS, font_size, italic=True)
-            fallback_y_offsets = {
-                directive: self._fallback_font_y_offset(self.RULES_TEXT_FONT, font_size, False, directive)
-                for directive in DIRECTIVE_FONTS
-            }
-            italic_fallback_y_offsets = {
-                directive: self._fallback_font_y_offset(self.RULES_TEXT_FONT_ITALICS, font_size, True, directive)
-                for directive in DIRECTIVE_FONTS
-            }
-
             # Aligns the italic font's baseline with the regular font's when they're different typeface
             italic_main_y_offset = rules_font.getmetrics()[0] - italics_font.getmetrics()[0]
 
@@ -2149,10 +2254,12 @@ class RegularCard:
 
             def wrap_all_blocks(
                 get_line_max_width,
-            ) -> list[list[tuple[str, list[tuple[str, str, ImageFont.FreeTypeFont, int, bool]]]]]:
+                max_height: float = float("inf"),
+            ) -> list[list[tuple[str, list[tuple[str, str, ImageFont.FreeTypeFont, int, bool]]]]] | None:
                 """
                 Split the text into lines that fit the rules box horizontally, using
                 `get_line_max_width(align)` to get the max width for each line as it's wrapped.
+                Give up and return None as soon as the lines are taller than `max_height`.
                 """
 
                 nonlocal curr_y
@@ -2162,12 +2269,12 @@ class RegularCard:
                     curr_y += line_height
 
                 blocks = []
-                for text_type, raw_text in rules_text_blocks:
+                height = 0  # of the lines and the gaps between them, but not the dividers
+                for text_type, parsed_lines in parsed_blocks:
                     blocks.append([])
                     target_font = italics_font if text_type == "flavor" else rules_font
                     carried_align = self.RULES_TEXT_DEFAULT_ALIGN
-                    for line in raw_text.split("\n"):
-                        fragments = parse_fragments(line)
+                    for fragments in parsed_lines:
                         if fragments:
                             wrapped = wrap_text_fragments(
                                 fragments,
@@ -2175,18 +2282,21 @@ class RegularCard:
                                 italics_font,
                                 fallback_fonts,
                                 italic_fallback_fonts,
-                                fallback_y_offsets,
-                                italic_fallback_y_offsets,
                                 italic_main_y_offset if text_type != "flavor" else 0,
                                 get_line_max_width,
                                 carried_align,
                                 advance_line,
                             )
                             blocks[-1] += wrapped
+                            height += len(wrapped) * line_height
+                            if height > max_height:
+                                return None
                             carried_align = wrapped[-1][0]
                             curr_y += line_height // self.RULES_TEXT_LINE_HEIGHT_TO_GAP_RATIO
+                            height += line_height // self.RULES_TEXT_LINE_HEIGHT_TO_GAP_RATIO
                             blocks[-1].append(("newline", [("newline", None)]))
                     blocks[-1].pop()  # remove the ending newline
+                    height -= line_height // self.RULES_TEXT_LINE_HEIGHT_TO_GAP_RATIO
                     if len(blocks) < len(rules_text_blocks):
                         curr_y += (
                             self.RULES_TEXT_DIVIDER.image.height + line_height
@@ -2212,11 +2322,11 @@ class RegularCard:
                 return height
 
             # Pass 1: Wrap at full box width to determine line count/order and each line's alignment
-            rules_lines = wrap_all_blocks(lambda align: max_line_width)
-
-            # If the lines of text are too tall, try the process again with a different font
-            content_height = get_content_height(rules_lines)
             usable_height = self.RULES_TEXT_HEIGHT - 2 * margin
+            rules_lines = wrap_all_blocks(lambda _: max_line_width, usable_height)
+            if rules_lines is None:
+                continue
+            content_height = get_content_height(rules_lines)
             if content_height > usable_height:
                 continue
 
@@ -2227,7 +2337,7 @@ class RegularCard:
                         if value:
                             line_width += self._get_rules_text_fragment_length(value, frag_font, bold)
                     elif kind == "symbol":
-                        width, _, _ = self._get_symbol_metrics(value, frag_font, font_size)
+                        width, _ = self._get_symbol_size(value, frag_font, font_size)
                         line_width += width + self.RULES_TEXT_MANA_SYMBOL_SPACING
                     elif kind == "indent":
                         line_width += value
@@ -2427,10 +2537,8 @@ class RegularCard:
             lines: list[tuple[str, list[tuple[str, str | int, ImageFont.FreeTypeFont, int, bool]]]],
         ):
             """
-            Render lines of text as images. Each fragment's 4th element is a y-offset (see
-            `_fallback_font_y_offset`) applied only to fallback-font text fragments, so their
-            baseline lines up with the surrounding primary-font text. The 5th element is whether
-            the fragment is bolded.
+            Render lines of text as images. Each fragment's 4th element is a y-offset.
+            The 5th element is whether the fragment is bolded.
             """
 
             curr_font_color = self.RULES_TEXT_FONT_COLOR
@@ -2443,10 +2551,7 @@ class RegularCard:
             def draw_bolded_text(xy: tuple[int, int], value: str, font: ImageFont.FreeTypeFont, bold: bool, **kwargs):
                 """
                 Draw text with the regular outline, then (if bolded) draw it again with a second,
-                fill-colored stroke on top to fatten the glyphs. This is the standard faux-bold
-                technique for simulating a bold weight with no true bold font file (see Firefox's
-                `gfxFont::GetSyntheticBoldOffset`). Both strokes are centered on the same glyph
-                contour, so they combine visually instead of stacking.
+                fill-colored stroke on top to fatten the glyphs.
                 """
 
                 draw_text(draw, xy, value, font=font, **kwargs)
@@ -2484,7 +2589,7 @@ class RegularCard:
                             if value:
                                 total_line_length += self._get_rules_text_fragment_length(value, frag_font, bold)
                         elif kind == "symbol":
-                            width, _, _ = self._get_symbol_metrics(value, frag_font, font_size)
+                            width, _ = self._get_symbol_size(value, frag_font, font_size)
                             total_line_length += width + self.RULES_TEXT_MANA_SYMBOL_SPACING
                     outline_padding = int(self.RULES_TEXT_OUTLINE_RELATIVE_SIZE * font_size)
                     if align == "right":
@@ -2682,7 +2787,7 @@ class RegularCard:
         bounding_box = power_toughness_font.getbbox(text or " ")
         text_height = int(bounding_box[3] - bounding_box[1])
 
-        # The P/T box only positions the text. Pad the image around it so wide or outlined text isn't clipped
+        # The P/T box only positions the text; pad the image around it so wide or outlined text isn't clipped
         padding = self.POWER_TOUGHNESS_FONT_SIZE + self.POWER_TOUGHNESS_OUTLINE_SIZE
         padding_x = padding + max(total_width - self.POWER_TOUGHNESS_WIDTH, 0)
         padding_y = padding

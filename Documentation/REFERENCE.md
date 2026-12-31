@@ -220,9 +220,9 @@ In the **Multi-line cells** column, `⏎` means the cell is read line by line an
 | `Full Art Basic THB` / `SNC` | — | Type line at the bottom; SNC draws the subtype separately on the right. |
 | `LOTR Ring` | — | Regular geometry with white title, type, and P/T text. |
 | `LOTR Scroll` | — | Regular geometry with a narrower set symbol. |
-| `Storybook` | — | Multiverse Legends storybook frame for non-adventure cards: regular title and type line positions, with one rules box spanning both pages of the book. Frames live in `showcase/storybook/`: the color frame, then optionally `legendary_crown/<color>` and `power_toughness/<color>`. |
-| `Storybook Adventure Multiverse Legends` | As `Adventure` | Multiverse Legends storybook adventure frame: regular title and type line positions, with the adventure on the left page and the main rules text on the right. Frames live in `showcase/storybook/adventure/` (color frames and `mask/`), plus the shared `showcase/storybook/legendary_crown/<color>` and `showcase/storybook/power_toughness/<color>`. |
-| `Storybook Adventure` | As `Adventure` | Throne of Eldraine storybook adventure frame, in `showcase/storybook/adventure/alternate/`: the color frame (incl. `colorless`), then optionally `legendary_crown/<color>` and `power_toughness/<color>` from the same folder. The title and the centered main type line sit further in to clear the frame's leaf ornaments. |
+| `Storybook` | — | Multiverse Legends storybook frame for non-adventure cards: regular title and type line positions, with one rules box spanning both pages of the book. Frames live in `showcase/storybook/`: the color frame (incl. `colorless`), then optionally `legendary_crown/<color>` and `power_toughness/<color>` (each incl. `colorless`). |
+| `Storybook Adventure Multiverse Legends` | As `Adventure` | Multiverse Legends storybook adventure frame: regular title and type line positions, with the adventure on the left page and the main rules text on the right. Frames live in `showcase/storybook/adventure/` (color frames incl. `colorless`, and `mask/`), plus the shared `showcase/storybook/legendary_crown/<color>` and `showcase/storybook/power_toughness/<color>`. |
+| `Storybook Adventure` | As `Adventure` | Throne of Eldraine storybook adventure frame, in `showcase/storybook/adventure/alternate/`: the color frame (incl. `colorless`), then optionally `legendary_crown/<color>` and `power_toughness/<color>` from the same folder (each incl. `colorless`). The title and the centered main type line sit further in to clear the frame's leaf ornaments. |
 
 ### Dungeon layouts
 
@@ -362,6 +362,7 @@ python src/main.py [options]
 | `-rsz, --render-size W H` | Resize final card images to `W`×`H`. Applies to `render` output and to each card's cell size when packing `tile` sheets (which otherwise default to 1500×2100). Default: native resolution. |
 | `-tsz, --tile-size W H` | `tile` only: cap each full tile sheet image at `W`×`H`. Default 10000×10000. |
 | `-w, --workers N` | Parallel processes for `render` and `tile`. Default 1. |
+| `-cl, --compression-level N` | How hard to compress the PNGs from `render` and `tile`, from 0 (fastest, largest files) to 9 (slowest, smallest files). Never affects image quality. Level 3 saves about twice as fast as the default for files around 5-7% larger. Default 6. |
 
 `python src/main.py --help` prints the same list.
 

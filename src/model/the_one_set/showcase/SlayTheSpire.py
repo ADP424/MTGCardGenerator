@@ -209,7 +209,7 @@ class SlayTheSpire(RegularCard):
         The trim's plaque, stretched so its face is `face_width` wide. Its middle is flat, so only that is stretched.
         """
 
-        source = SLAY_THE_SPIRE_TYPE_PLAQUES[self.trim]
+        source = SLAY_THE_SPIRE_TYPE_PLAQUES[self.trim].get()
         width = max(face_width + 2 * PLAQUE_MARGIN, 2 * PLAQUE_CAP + 1)
         plaque = Image.new("RGBA", (width, source.height))
         plaque.paste(source.crop((0, 0, PLAQUE_CAP, source.height)), (0, 0))

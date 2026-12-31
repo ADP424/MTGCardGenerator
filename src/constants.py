@@ -1,15 +1,19 @@
 import re
+from functools import partial
 
 from PIL import Image
 
 from model.Symbol import Symbol
-from utils import open_image
+from utils import LazyImage
 
 ################
 # Command Line #
 ################
 
 ACTIONS = ["render", "tile", "art-extract", "art-audit"]
+
+# How hard to compress output PNGs, from 0 (fastest) to 9 (smallest)
+DEFAULT_COMPRESSION_LEVEL = 6
 
 
 ##########################
@@ -552,563 +556,555 @@ OFFSET_VALUE_PATTERN = re.compile(r"^\(?\s*([+-]?\d+)\s*[,;]\s*([+-]?\d+)\s*\)?$
 ##########
 
 # Mono-Colored Mana
-WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/white.png")
-BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/blue.png")
-BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/black.png")
-RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/red.png")
-GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/green.png")
-COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/colorless.png")
+WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/white.png")
+BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/blue.png")
+BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/black.png")
+RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/red.png")
+GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/green.png")
+COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/colorless.png")
 
 # Mono-Colored Mana (PYCOK)
-PURPLE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/pycok/purple.png")
-YELLOW_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/pycok/yellow.png")
-CYAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/pycok/cyan.png")
-ORANGE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/pycok/orange.png")
-PINK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/pycok/pink.png")
+PURPLE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/pycok/purple.png")
+YELLOW_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/pycok/yellow.png")
+CYAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/pycok/cyan.png")
+ORANGE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/pycok/orange.png")
+PINK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/pycok/pink.png")
 
 # Numbered Mana
-ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/0.png")
-ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/1.png")
-TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/2.png")
-THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/3.png")
-FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/4.png")
-FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/5.png")
-SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/6.png")
-SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/7.png")
-EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/8.png")
-NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/9.png")
-TEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/10.png")
-ELEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/11.png")
-TWELVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/12.png")
-THIRTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/13.png")
-FOURTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/14.png")
-FIFTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/15.png")
-SIXTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/16.png")
-SEVENTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/17.png")
-EIGHTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/18.png")
-NINETEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/19.png")
-TWENTY_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/20.png")
-HALF_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/half.png")
-INFINITY_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/infinity.png")
+ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/0.png")
+ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/1.png")
+TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/2.png")
+THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/3.png")
+FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/4.png")
+FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/5.png")
+SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/6.png")
+SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/7.png")
+EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/8.png")
+NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/9.png")
+TEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/10.png")
+ELEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/11.png")
+TWELVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/12.png")
+THIRTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/13.png")
+FOURTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/14.png")
+FIFTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/15.png")
+SIXTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/16.png")
+SEVENTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/17.png")
+EIGHTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/18.png")
+NINETEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/19.png")
+TWENTY_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/20.png")
+HALF_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/half.png")
+INFINITY_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/infinity.png")
 
 # Other Mono Mana
-SNOW_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/snow.png")
-LOVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/the_one_set/love.png")
-TRIANGLE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/the_one_set/triangle.png")
+SNOW_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/snow.png")
+LOVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/the_one_set/love.png")
+TRIANGLE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/the_one_set/triangle.png")
 
 # Tapping
-TAP = open_image(f"{MANA_SYMBOLS_PATH}/tap/tap.png")
-UNTAP = open_image(f"{MANA_SYMBOLS_PATH}/tap/untap.png")
+TAP = LazyImage(f"{MANA_SYMBOLS_PATH}/tap/tap.png")
+UNTAP = LazyImage(f"{MANA_SYMBOLS_PATH}/tap/untap.png")
 
 # Standard Hybrid Mana
-WHITE_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/white_blue.png")
-WHITE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/white_black.png")
-BLUE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/blue_black.png")
-BLUE_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/blue_red.png")
-BLACK_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/black_red.png")
-BLACK_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/black_green.png")
-RED_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/red_green.png")
-RED_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/red_white.png")
-GREEN_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/green_white.png")
-GREEN_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/green_blue.png")
-COLORLESS_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/colorless_white.png")
-COLORLESS_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/colorless_blue.png")
-COLORLESS_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/colorless_black.png")
-COLORLESS_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/colorless_red.png")
-COLORLESS_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/colorless_green.png")
+WHITE_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/white_blue.png")
+WHITE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/white_black.png")
+BLUE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/blue_black.png")
+BLUE_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/blue_red.png")
+BLACK_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/black_red.png")
+BLACK_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/black_green.png")
+RED_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/red_green.png")
+RED_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/red_white.png")
+GREEN_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/green_white.png")
+GREEN_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/green_blue.png")
+COLORLESS_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/colorless_white.png")
+COLORLESS_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/colorless_blue.png")
+COLORLESS_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/colorless_black.png")
+COLORLESS_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/colorless_red.png")
+COLORLESS_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/colorless_green.png")
 
 # Phyrexian Mana
-WHITE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/white.png")
-BLUE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/blue.png")
-BLACK_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/black.png")
-RED_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/red.png")
-GREEN_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/green.png")
-COLORLESS_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/colorless.png")
+WHITE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/white.png")
+BLUE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/blue.png")
+BLACK_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/black.png")
+RED_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/red.png")
+GREEN_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/green.png")
+COLORLESS_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/mono/phyrexian/colorless.png")
 
 # Hybrid Generic Mana
-TWO_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/white.png")
-TWO_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/blue.png")
-TWO_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/black.png")
-TWO_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/red.png")
-TWO_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/green.png")
-TWO_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/colorless.png")
-TWO_SNOW_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/snow.png")
+TWO_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/white.png")
+TWO_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/blue.png")
+TWO_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/black.png")
+TWO_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/red.png")
+TWO_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/green.png")
+TWO_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/colorless.png")
+TWO_SNOW_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/snow.png")
 
 # Hybrid Phyrexian Mana
-WHITE_BLUE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/white_blue.png")
-WHITE_BLACK_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/white_black.png")
-BLUE_BLACK_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/blue_black.png")
-BLUE_RED_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/blue_red.png")
-BLACK_RED_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/black_red.png")
-BLACK_GREEN_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/black_green.png")
-RED_GREEN_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/red_green.png")
-RED_WHITE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/red_white.png")
-GREEN_WHITE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/green_white.png")
-GREEN_BLUE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/green_blue.png")
+WHITE_BLUE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/white_blue.png")
+WHITE_BLACK_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/white_black.png")
+BLUE_BLACK_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/blue_black.png")
+BLUE_RED_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/blue_red.png")
+BLACK_RED_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/black_red.png")
+BLACK_GREEN_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/black_green.png")
+RED_GREEN_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/red_green.png")
+RED_WHITE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/red_white.png")
+GREEN_WHITE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/green_white.png")
+GREEN_BLUE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/phyrexian/green_blue.png")
 
 # Hybrid Generic Phyrexian Mana
-TWO_WHITE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/white.png")
-TWO_BLUE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/blue.png")
-TWO_BLACK_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/black.png")
-TWO_RED_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/red.png")
-TWO_GREEN_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/green.png")
-TWO_COLORLESS_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/colorless.png")
+TWO_WHITE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/white.png")
+TWO_BLUE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/blue.png")
+TWO_BLACK_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/black.png")
+TWO_RED_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/red.png")
+TWO_GREEN_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/green.png")
+TWO_COLORLESS_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/generic/phyrexian/colorless.png")
 
 # Snow Hybrid Mana
-SNOW_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/hybrid/snow_colorless.png")
+SNOW_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/hybrid/snow_colorless.png")
 
 # Love Hybrid Mana
-LOVE_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_white.png")
-LOVE_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_blue.png")
-LOVE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_black.png")
-LOVE_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_red.png")
-LOVE_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_green.png")
-LOVE_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_colorless.png")
+LOVE_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_white.png")
+LOVE_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_blue.png")
+LOVE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_black.png")
+LOVE_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_red.png")
+LOVE_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_green.png")
+LOVE_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/love_colorless.png")
 
 # Other Hybrid Mana
-SNOW_LOVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/snow_love.png")
+SNOW_LOVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/the_one_set/hybrid/snow_love.png")
 
 # Standard Trybrid Mana
-WHITE_BLUE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/white_blue_black.png")
-BLUE_RED_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/blue_red_white.png")
-GREEN_WHITE_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/green_white_blue.png")
-RED_WHITE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/red_white_black.png")
-WHITE_BLACK_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/white_black_green.png")
-RED_GREEN_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/red_green_white.png")
-BLUE_BLACK_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/blue_black_red.png")
-BLACK_GREEN_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/black_green_blue.png")
-GREEN_BLUE_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/green_blue_red.png")
-BLACK_RED_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/black_red_green.png")
-WHITE_BLUE_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/white_blue_colorless.png")
-WHITE_BLACK_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/white_black_colorless.png")
-BLUE_BLACK_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/blue_black_colorless.png")
-BLUE_RED_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/blue_red_colorless.png")
-BLACK_RED_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/black_red_colorless.png")
-BLACK_GREEN_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/black_green_colorless.png")
-RED_GREEN_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/red_green_colorless.png")
-RED_WHITE_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/red_white_colorless.png")
-GREEN_WHITE_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/green_white_colorless.png")
-GREEN_BLUE_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/trybrid/green_blue_colorless.png")
+WHITE_BLUE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/white_blue_black.png")
+BLUE_RED_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/blue_red_white.png")
+GREEN_WHITE_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/green_white_blue.png")
+RED_WHITE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/red_white_black.png")
+WHITE_BLACK_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/white_black_green.png")
+RED_GREEN_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/red_green_white.png")
+BLUE_BLACK_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/blue_black_red.png")
+BLACK_GREEN_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/black_green_blue.png")
+GREEN_BLUE_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/green_blue_red.png")
+BLACK_RED_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/black_red_green.png")
+WHITE_BLUE_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/white_blue_colorless.png")
+WHITE_BLACK_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/white_black_colorless.png")
+BLUE_BLACK_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/blue_black_colorless.png")
+BLUE_RED_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/blue_red_colorless.png")
+BLACK_RED_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/black_red_colorless.png")
+BLACK_GREEN_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/black_green_colorless.png")
+RED_GREEN_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/red_green_colorless.png")
+RED_WHITE_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/red_white_colorless.png")
+GREEN_WHITE_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/green_white_colorless.png")
+GREEN_BLUE_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/trybrid/green_blue_colorless.png")
 
 # Complex Trybrid Mana
-BLACK_DOUBLE_GREEN_PHYREXIAN_SNOW_MANA = open_image(
+BLACK_DOUBLE_GREEN_PHYREXIAN_SNOW_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/trybrid/complex/black_double_green_phyrexian_snow.png"
 )
 
 # Variable Mana
-X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/variable/x.png")
-Y_MANA = open_image(f"{MANA_SYMBOLS_PATH}/variable/y.png")
-Z_MANA = open_image(f"{MANA_SYMBOLS_PATH}/variable/z.png")
+X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/variable/x.png")
+Y_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/variable/y.png")
+Z_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/variable/z.png")
 
 # Other
-ENERGY = open_image(f"{MANA_SYMBOLS_PATH}/energy.png")
-TICKET = open_image(f"{MANA_SYMBOLS_PATH}/ticket.png")
+ENERGY = LazyImage(f"{MANA_SYMBOLS_PATH}/energy.png")
+TICKET = LazyImage(f"{MANA_SYMBOLS_PATH}/ticket.png")
 
 # Showcase Future Shifted Mana Symbols
-FUTURE_SHIFTED_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/white.png")
-FUTURE_SHIFTED_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/blue.png")
-FUTURE_SHIFTED_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/black.png")
-FUTURE_SHIFTED_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/red.png")
-FUTURE_SHIFTED_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/green.png")
+FUTURE_SHIFTED_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/white.png")
+FUTURE_SHIFTED_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/blue.png")
+FUTURE_SHIFTED_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/black.png")
+FUTURE_SHIFTED_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/red.png")
+FUTURE_SHIFTED_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/green.png")
 
-FUTURE_SHIFTED_ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/0.png")
-FUTURE_SHIFTED_ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/1.png")
-FUTURE_SHIFTED_TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/2.png")
-FUTURE_SHIFTED_THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/3.png")
-FUTURE_SHIFTED_FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/4.png")
-FUTURE_SHIFTED_FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/5.png")
-FUTURE_SHIFTED_SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/6.png")
-FUTURE_SHIFTED_SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/7.png")
-FUTURE_SHIFTED_EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/8.png")
-FUTURE_SHIFTED_NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/9.png")
-FUTURE_SHIFTED_TEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/10.png")
-FUTURE_SHIFTED_ELEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/11.png")
-FUTURE_SHIFTED_TWELVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/12.png")
-FUTURE_SHIFTED_THIRTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/13.png")
-FUTURE_SHIFTED_FOURTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/14.png")
-FUTURE_SHIFTED_FIFTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/15.png")
-FUTURE_SHIFTED_SIXTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/16.png")
-FUTURE_SHIFTED_SEVENTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/17.png")
-FUTURE_SHIFTED_EIGHTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/18.png")
-FUTURE_SHIFTED_NINETEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/19.png")
-FUTURE_SHIFTED_TWENTY_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/20.png")
+FUTURE_SHIFTED_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/0.png")
+FUTURE_SHIFTED_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/1.png")
+FUTURE_SHIFTED_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/2.png")
+FUTURE_SHIFTED_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/3.png")
+FUTURE_SHIFTED_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/4.png")
+FUTURE_SHIFTED_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/5.png")
+FUTURE_SHIFTED_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/6.png")
+FUTURE_SHIFTED_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/7.png")
+FUTURE_SHIFTED_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/8.png")
+FUTURE_SHIFTED_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/9.png")
+FUTURE_SHIFTED_TEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/10.png")
+FUTURE_SHIFTED_ELEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/11.png")
+FUTURE_SHIFTED_TWELVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/12.png")
+FUTURE_SHIFTED_THIRTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/13.png")
+FUTURE_SHIFTED_FOURTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/14.png")
+FUTURE_SHIFTED_FIFTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/15.png")
+FUTURE_SHIFTED_SIXTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/16.png")
+FUTURE_SHIFTED_SEVENTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/17.png")
+FUTURE_SHIFTED_EIGHTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/18.png")
+FUTURE_SHIFTED_NINETEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/19.png")
+FUTURE_SHIFTED_TWENTY_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/mono/20.png")
 
-FUTURE_SHIFTED_WHITE_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/white_blue.png")
-FUTURE_SHIFTED_WHITE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/white_black.png")
-FUTURE_SHIFTED_BLUE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/blue_black.png")
-FUTURE_SHIFTED_BLUE_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/blue_red.png")
-FUTURE_SHIFTED_BLACK_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/black_red.png")
-FUTURE_SHIFTED_BLACK_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/black_green.png")
-FUTURE_SHIFTED_RED_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/red_green.png")
-FUTURE_SHIFTED_RED_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/red_white.png")
-FUTURE_SHIFTED_GREEN_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/green_white.png")
-FUTURE_SHIFTED_GREEN_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/green_blue.png")
+FUTURE_SHIFTED_WHITE_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/white_blue.png")
+FUTURE_SHIFTED_WHITE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/white_black.png")
+FUTURE_SHIFTED_BLUE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/blue_black.png")
+FUTURE_SHIFTED_BLUE_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/blue_red.png")
+FUTURE_SHIFTED_BLACK_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/black_red.png")
+FUTURE_SHIFTED_BLACK_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/black_green.png")
+FUTURE_SHIFTED_RED_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/red_green.png")
+FUTURE_SHIFTED_RED_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/red_white.png")
+FUTURE_SHIFTED_GREEN_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/green_white.png")
+FUTURE_SHIFTED_GREEN_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/hybrid/green_blue.png")
 
-FUTURE_SHIFTED_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/future/variable/x.png")
+FUTURE_SHIFTED_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/future/variable/x.png")
 
 # Showcase Playtest Mana Symbols
-PLAYTEST_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/white.png")
-PLAYTEST_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/blue.png")
-PLAYTEST_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/black.png")
-PLAYTEST_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/red.png")
-PLAYTEST_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/green.png")
-PLAYTEST_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/colorless.png")
+PLAYTEST_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/white.png")
+PLAYTEST_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/blue.png")
+PLAYTEST_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/black.png")
+PLAYTEST_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/red.png")
+PLAYTEST_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/green.png")
+PLAYTEST_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/colorless.png")
 
-PLAYTEST_ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/0.png")
-PLAYTEST_ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/1.png")
-PLAYTEST_TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/2.png")
-PLAYTEST_THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/3.png")
-PLAYTEST_FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/4.png")
-PLAYTEST_FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/5.png")
-PLAYTEST_SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/6.png")
-PLAYTEST_SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/7.png")
-PLAYTEST_EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/8.png")
-PLAYTEST_NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/9.png")
-PLAYTEST_TEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/10.png")
-PLAYTEST_ELEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/11.png")
-PLAYTEST_TWELVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/12.png")
-PLAYTEST_THIRTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/13.png")
-PLAYTEST_FOURTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/14.png")
-PLAYTEST_FIFTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/15.png")
-PLAYTEST_SIXTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/16.png")
-PLAYTEST_SEVENTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/17.png")
-PLAYTEST_EIGHTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/18.png")
-PLAYTEST_NINETEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/19.png")
-PLAYTEST_TWENTY_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/20.png")
+PLAYTEST_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/0.png")
+PLAYTEST_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/1.png")
+PLAYTEST_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/2.png")
+PLAYTEST_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/3.png")
+PLAYTEST_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/4.png")
+PLAYTEST_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/5.png")
+PLAYTEST_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/6.png")
+PLAYTEST_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/7.png")
+PLAYTEST_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/8.png")
+PLAYTEST_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/9.png")
+PLAYTEST_TEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/10.png")
+PLAYTEST_ELEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/11.png")
+PLAYTEST_TWELVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/12.png")
+PLAYTEST_THIRTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/13.png")
+PLAYTEST_FOURTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/14.png")
+PLAYTEST_FIFTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/15.png")
+PLAYTEST_SIXTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/16.png")
+PLAYTEST_SEVENTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/17.png")
+PLAYTEST_EIGHTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/18.png")
+PLAYTEST_NINETEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/19.png")
+PLAYTEST_TWENTY_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/mono/20.png")
 
-PLAYTEST_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/variable/x.png")
-PLAYTEST_Y_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/variable/y.png")
-PLAYTEST_Z_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/playtest/variable/z.png")
+PLAYTEST_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/variable/x.png")
+PLAYTEST_Y_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/variable/y.png")
+PLAYTEST_Z_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/playtest/variable/z.png")
 
-MYSTICAL_ARCHIVE_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/white.png")
-MYSTICAL_ARCHIVE_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/blue.png")
-MYSTICAL_ARCHIVE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/black.png")
-MYSTICAL_ARCHIVE_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/red.png")
-MYSTICAL_ARCHIVE_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/green.png")
-MYSTICAL_ARCHIVE_COLORLESS_MANA = open_image(
+MYSTICAL_ARCHIVE_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/white.png")
+MYSTICAL_ARCHIVE_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/blue.png")
+MYSTICAL_ARCHIVE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/black.png")
+MYSTICAL_ARCHIVE_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/red.png")
+MYSTICAL_ARCHIVE_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/green.png")
+MYSTICAL_ARCHIVE_COLORLESS_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/colorless.png"
 )
 
-MYSTICAL_ARCHIVE_ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/0.png")
-MYSTICAL_ARCHIVE_ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/1.png")
-MYSTICAL_ARCHIVE_TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/2.png")
-MYSTICAL_ARCHIVE_THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/3.png")
-MYSTICAL_ARCHIVE_FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/4.png")
-MYSTICAL_ARCHIVE_FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/5.png")
-MYSTICAL_ARCHIVE_SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/6.png")
-MYSTICAL_ARCHIVE_SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/7.png")
-MYSTICAL_ARCHIVE_EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/8.png")
-MYSTICAL_ARCHIVE_NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/9.png")
+MYSTICAL_ARCHIVE_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/0.png")
+MYSTICAL_ARCHIVE_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/1.png")
+MYSTICAL_ARCHIVE_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/2.png")
+MYSTICAL_ARCHIVE_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/3.png")
+MYSTICAL_ARCHIVE_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/4.png")
+MYSTICAL_ARCHIVE_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/5.png")
+MYSTICAL_ARCHIVE_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/6.png")
+MYSTICAL_ARCHIVE_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/7.png")
+MYSTICAL_ARCHIVE_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/8.png")
+MYSTICAL_ARCHIVE_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/mono/9.png")
 
-MYSTICAL_ARCHIVE_TAP = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/tap/tap.png")
+MYSTICAL_ARCHIVE_TAP = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/tap/tap.png")
 
-MYSTICAL_ARCHIVE_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/variable/x.png")
+MYSTICAL_ARCHIVE_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/variable/x.png")
 
-MYSTICAL_ARCHIVE_WHITE_BLUE_MANA = open_image(
+MYSTICAL_ARCHIVE_WHITE_BLUE_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/white_blue.png"
 )
-MYSTICAL_ARCHIVE_WHITE_BLACK_MANA = open_image(
+MYSTICAL_ARCHIVE_WHITE_BLACK_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/white_black.png"
 )
-MYSTICAL_ARCHIVE_BLUE_BLACK_MANA = open_image(
+MYSTICAL_ARCHIVE_BLUE_BLACK_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/blue_black.png"
 )
-MYSTICAL_ARCHIVE_BLUE_RED_MANA = open_image(
+MYSTICAL_ARCHIVE_BLUE_RED_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/blue_red.png"
 )
-MYSTICAL_ARCHIVE_BLACK_RED_MANA = open_image(
+MYSTICAL_ARCHIVE_BLACK_RED_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/black_red.png"
 )
-MYSTICAL_ARCHIVE_BLACK_GREEN_MANA = open_image(
+MYSTICAL_ARCHIVE_BLACK_GREEN_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/black_green.png"
 )
-MYSTICAL_ARCHIVE_RED_GREEN_MANA = open_image(
+MYSTICAL_ARCHIVE_RED_GREEN_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/red_green.png"
 )
-MYSTICAL_ARCHIVE_RED_WHITE_MANA = open_image(
+MYSTICAL_ARCHIVE_RED_WHITE_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/red_white.png"
 )
-MYSTICAL_ARCHIVE_GREEN_WHITE_MANA = open_image(
+MYSTICAL_ARCHIVE_GREEN_WHITE_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/green_white.png"
 )
-MYSTICAL_ARCHIVE_GREEN_BLUE_MANA = open_image(
+MYSTICAL_ARCHIVE_GREEN_BLUE_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/green_blue.png"
 )
 
-MYSTICAL_ARCHIVE_COLORLESS_WHITE_MANA = open_image(
+MYSTICAL_ARCHIVE_COLORLESS_WHITE_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/colorless_white.png"
 )
-MYSTICAL_ARCHIVE_COLORLESS_BLUE_MANA = open_image(
+MYSTICAL_ARCHIVE_COLORLESS_BLUE_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/colorless_blue.png"
 )
-MYSTICAL_ARCHIVE_COLORLESS_BLACK_MANA = open_image(
+MYSTICAL_ARCHIVE_COLORLESS_BLACK_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/colorless_black.png"
 )
-MYSTICAL_ARCHIVE_COLORLESS_RED_MANA = open_image(
+MYSTICAL_ARCHIVE_COLORLESS_RED_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/colorless_red.png"
 )
-MYSTICAL_ARCHIVE_COLORLESS_GREEN_MANA = open_image(
+MYSTICAL_ARCHIVE_COLORLESS_GREEN_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/colorless_green.png"
 )
 
-MYSTICAL_ARCHIVE_TWO_WHITE_MANA = open_image(
+MYSTICAL_ARCHIVE_TWO_WHITE_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/generic/white.png"
 )
-MYSTICAL_ARCHIVE_TWO_BLUE_MANA = open_image(
+MYSTICAL_ARCHIVE_TWO_BLUE_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/generic/blue.png"
 )
-MYSTICAL_ARCHIVE_TWO_BLACK_MANA = open_image(
+MYSTICAL_ARCHIVE_TWO_BLACK_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/generic/black.png"
 )
-MYSTICAL_ARCHIVE_TWO_RED_MANA = open_image(
+MYSTICAL_ARCHIVE_TWO_RED_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/generic/red.png"
 )
-MYSTICAL_ARCHIVE_TWO_GREEN_MANA = open_image(
+MYSTICAL_ARCHIVE_TWO_GREEN_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/generic/green.png"
 )
-MYSTICAL_ARCHIVE_TWO_COLORLESS_MANA = open_image(
+MYSTICAL_ARCHIVE_TWO_COLORLESS_MANA = LazyImage(
     f"{MANA_SYMBOLS_PATH}/showcase/japanese_mystical_archive/hybrid/generic/colorless.png"
 )
 
 # Showcase Pokemon Mana Symbols
-POKEMON_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/white.png")
-POKEMON_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/blue.png")
-POKEMON_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/black.png")
-POKEMON_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/red.png")
-POKEMON_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/green.png")
-POKEMON_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/colorless.png")
-POKEMON_SNOW_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/snow.png")
+POKEMON_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/white.png")
+POKEMON_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/blue.png")
+POKEMON_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/black.png")
+POKEMON_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/red.png")
+POKEMON_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/green.png")
+POKEMON_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/colorless.png")
+POKEMON_SNOW_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/snow.png")
 
-POKEMON_ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/0.png")
-POKEMON_ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/1.png")
-POKEMON_TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/2.png")
-POKEMON_THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/3.png")
-POKEMON_FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/4.png")
-POKEMON_FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/5.png")
-POKEMON_SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/6.png")
-POKEMON_SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/7.png")
-POKEMON_EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/8.png")
-POKEMON_NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/9.png")
-POKEMON_TEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/10.png")
-POKEMON_ELEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/11.png")
-POKEMON_TWELVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/12.png")
-POKEMON_THIRTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/13.png")
-POKEMON_FOURTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/14.png")
-POKEMON_FIFTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/15.png")
-POKEMON_SIXTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/16.png")
-POKEMON_SEVENTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/17.png")
-POKEMON_EIGHTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/18.png")
-POKEMON_NINETEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/19.png")
-POKEMON_TWENTY_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/20.png")
+POKEMON_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/0.png")
+POKEMON_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/1.png")
+POKEMON_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/2.png")
+POKEMON_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/3.png")
+POKEMON_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/4.png")
+POKEMON_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/5.png")
+POKEMON_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/6.png")
+POKEMON_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/7.png")
+POKEMON_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/8.png")
+POKEMON_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/9.png")
+POKEMON_TEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/10.png")
+POKEMON_ELEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/11.png")
+POKEMON_TWELVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/12.png")
+POKEMON_THIRTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/13.png")
+POKEMON_FOURTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/14.png")
+POKEMON_FIFTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/15.png")
+POKEMON_SIXTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/16.png")
+POKEMON_SEVENTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/17.png")
+POKEMON_EIGHTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/18.png")
+POKEMON_NINETEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/19.png")
+POKEMON_TWENTY_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/20.png")
 
-POKEMON_TAP = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/tap/tap.png")
-POKEMON_UNTAP = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/tap/untap.png")
+POKEMON_TAP = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/tap/tap.png")
+POKEMON_UNTAP = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/tap/untap.png")
 
-POKEMON_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/variable/x.png")
-POKEMON_Y_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/variable/y.png")
-POKEMON_Z_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/variable/z.png")
+POKEMON_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/variable/x.png")
+POKEMON_Y_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/variable/y.png")
+POKEMON_Z_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/variable/z.png")
 
-POKEMON_WHITE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/white.png")
-POKEMON_BLUE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/blue.png")
-POKEMON_BLACK_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/black.png")
-POKEMON_RED_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/red.png")
-POKEMON_GREEN_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/green.png")
-POKEMON_COLORLESS_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/colorless.png")
+POKEMON_WHITE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/white.png")
+POKEMON_BLUE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/blue.png")
+POKEMON_BLACK_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/black.png")
+POKEMON_RED_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/red.png")
+POKEMON_GREEN_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/green.png")
+POKEMON_COLORLESS_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/mono/phyrexian/colorless.png")
 
-POKEMON_WHITE_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/white_blue.png")
-POKEMON_WHITE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/white_black.png")
-POKEMON_BLUE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/blue_black.png")
-POKEMON_BLUE_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/blue_red.png")
-POKEMON_BLACK_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/black_red.png")
-POKEMON_BLACK_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/black_green.png")
-POKEMON_RED_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/red_green.png")
-POKEMON_RED_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/red_white.png")
-POKEMON_GREEN_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/green_white.png")
-POKEMON_GREEN_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/green_blue.png")
+POKEMON_WHITE_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/white_blue.png")
+POKEMON_WHITE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/white_black.png")
+POKEMON_BLUE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/blue_black.png")
+POKEMON_BLUE_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/blue_red.png")
+POKEMON_BLACK_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/black_red.png")
+POKEMON_BLACK_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/black_green.png")
+POKEMON_RED_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/red_green.png")
+POKEMON_RED_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/red_white.png")
+POKEMON_GREEN_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/green_white.png")
+POKEMON_GREEN_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/green_blue.png")
 
-POKEMON_WHITE_BLUE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/white_blue.png")
-POKEMON_WHITE_BLACK_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/white_black.png")
-POKEMON_BLUE_BLACK_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/blue_black.png")
-POKEMON_BLUE_RED_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/blue_red.png")
-POKEMON_BLACK_RED_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/black_red.png")
-POKEMON_BLACK_GREEN_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/black_green.png")
-POKEMON_RED_GREEN_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/red_green.png")
-POKEMON_RED_WHITE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/red_white.png")
-POKEMON_GREEN_WHITE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/green_white.png")
-POKEMON_GREEN_BLUE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/green_blue.png")
+POKEMON_WHITE_BLUE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/white_blue.png")
+POKEMON_WHITE_BLACK_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/white_black.png")
+POKEMON_BLUE_BLACK_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/blue_black.png")
+POKEMON_BLUE_RED_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/blue_red.png")
+POKEMON_BLACK_RED_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/black_red.png")
+POKEMON_BLACK_GREEN_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/black_green.png")
+POKEMON_RED_GREEN_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/red_green.png")
+POKEMON_RED_WHITE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/red_white.png")
+POKEMON_GREEN_WHITE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/green_white.png")
+POKEMON_GREEN_BLUE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/pokemon/hybrid/phyrexian/green_blue.png")
 
 # Original (4th Edition / Alpha-Beta-Unlimited) Mana Symbols
-ORIGINAL_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/old/mono/white.png")
-ORIGINAL_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/old/mono/blue.png")
-ORIGINAL_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/old/mono/black.png")
-ORIGINAL_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/old/mono/red.png")
-ORIGINAL_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/old/mono/green.png")
+ORIGINAL_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/old/mono/white.png")
+ORIGINAL_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/old/mono/blue.png")
+ORIGINAL_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/old/mono/black.png")
+ORIGINAL_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/old/mono/red.png")
+ORIGINAL_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/old/mono/green.png")
 
-ORIGINAL_TAP = open_image(f"{MANA_SYMBOLS_PATH}/old/tap/original_tap.png")
+ORIGINAL_TAP = LazyImage(f"{MANA_SYMBOLS_PATH}/old/tap/original_tap.png")
 
 # Old (5th Edition / 6th Edition / 7th Edition) Mana Symbols
-OLD_TAP = open_image(f"{MANA_SYMBOLS_PATH}/old/tap/old_tap.png")
+OLD_TAP = LazyImage(f"{MANA_SYMBOLS_PATH}/old/tap/old_tap.png")
 
 # Custom Neon Mana Symbols
-NEON_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/white.png")
-NEON_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/blue.png")
-NEON_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/black.png")
-NEON_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/red.png")
-NEON_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/green.png")
-NEON_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/colorless.png")
+NEON_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/white.png")
+NEON_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/blue.png")
+NEON_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/black.png")
+NEON_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/red.png")
+NEON_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/green.png")
+NEON_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/colorless.png")
 
-NEON_ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/0.png")
-NEON_ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/1.png")
-NEON_TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/2.png")
-NEON_THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/3.png")
-NEON_FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/4.png")
-NEON_FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/5.png")
-NEON_SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/6.png")
-NEON_SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/7.png")
-NEON_EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/8.png")
-NEON_NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/9.png")
+NEON_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/0.png")
+NEON_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/1.png")
+NEON_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/2.png")
+NEON_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/3.png")
+NEON_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/4.png")
+NEON_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/5.png")
+NEON_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/6.png")
+NEON_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/7.png")
+NEON_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/8.png")
+NEON_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/mono/9.png")
 
-NEON_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/variable/x.png")
+NEON_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/variable/x.png")
 
-NEON_TAP = open_image(f"{MANA_SYMBOLS_PATH}/custom/neon/tap/tap.png")
+NEON_TAP = LazyImage(f"{MANA_SYMBOLS_PATH}/custom/neon/tap/tap.png")
 
 # Showcase Pixel Mana Symbols
-PIXEL_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/white.png")
-PIXEL_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/blue.png")
-PIXEL_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/black.png")
-PIXEL_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/red.png")
-PIXEL_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/green.png")
-PIXEL_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/colorless.png")
+PIXEL_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/white.png")
+PIXEL_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/blue.png")
+PIXEL_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/black.png")
+PIXEL_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/red.png")
+PIXEL_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/green.png")
+PIXEL_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/colorless.png")
 
-PIXEL_ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/0.png")
-PIXEL_ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/1.png")
-PIXEL_TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/2.png")
-PIXEL_THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/3.png")
-PIXEL_FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/4.png")
-PIXEL_FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/5.png")
-PIXEL_SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/6.png")
-PIXEL_SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/7.png")
-PIXEL_EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/8.png")
-PIXEL_NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/9.png")
-PIXEL_TEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/10.png")
-PIXEL_ELEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/11.png")
-PIXEL_TWELVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/12.png")
-PIXEL_THIRTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/13.png")
-PIXEL_FOURTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/14.png")
-PIXEL_FIFTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/15.png")
-PIXEL_SIXTEEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/16.png")
-PIXEL_TWENTY_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/20.png")
+PIXEL_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/0.png")
+PIXEL_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/1.png")
+PIXEL_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/2.png")
+PIXEL_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/3.png")
+PIXEL_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/4.png")
+PIXEL_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/5.png")
+PIXEL_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/6.png")
+PIXEL_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/7.png")
+PIXEL_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/8.png")
+PIXEL_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/9.png")
+PIXEL_TEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/10.png")
+PIXEL_ELEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/11.png")
+PIXEL_TWELVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/12.png")
+PIXEL_THIRTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/13.png")
+PIXEL_FOURTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/14.png")
+PIXEL_FIFTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/15.png")
+PIXEL_SIXTEEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/16.png")
+PIXEL_TWENTY_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/20.png")
 
-PIXEL_SNOW_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/snow.png")
+PIXEL_SNOW_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/snow.png")
 
-PIXEL_TAP = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/tap/tap.png")
+PIXEL_TAP = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/tap/tap.png")
 
-PIXEL_WHITE_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/white_blue.png")
-PIXEL_WHITE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/white_black.png")
-PIXEL_BLUE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/blue_black.png")
-PIXEL_BLUE_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/blue_red.png")
-PIXEL_BLACK_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/black_red.png")
-PIXEL_BLACK_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/black_green.png")
-PIXEL_RED_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/red_green.png")
-PIXEL_RED_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/red_white.png")
-PIXEL_GREEN_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/green_white.png")
-PIXEL_GREEN_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/green_blue.png")
-PIXEL_COLORLESS_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/colorless_white.png")
-PIXEL_COLORLESS_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/colorless_blue.png")
-PIXEL_COLORLESS_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/colorless_black.png")
-PIXEL_COLORLESS_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/colorless_red.png")
-PIXEL_COLORLESS_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/colorless_green.png")
+PIXEL_WHITE_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/white_blue.png")
+PIXEL_WHITE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/white_black.png")
+PIXEL_BLUE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/blue_black.png")
+PIXEL_BLUE_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/blue_red.png")
+PIXEL_BLACK_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/black_red.png")
+PIXEL_BLACK_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/black_green.png")
+PIXEL_RED_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/red_green.png")
+PIXEL_RED_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/red_white.png")
+PIXEL_GREEN_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/green_white.png")
+PIXEL_GREEN_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/green_blue.png")
+PIXEL_COLORLESS_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/colorless_white.png")
+PIXEL_COLORLESS_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/colorless_blue.png")
+PIXEL_COLORLESS_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/colorless_black.png")
+PIXEL_COLORLESS_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/colorless_red.png")
+PIXEL_COLORLESS_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/colorless_green.png")
 
-PIXEL_WHITE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/white.png")
-PIXEL_BLUE_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/blue.png")
-PIXEL_BLACK_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/black.png")
-PIXEL_RED_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/red.png")
-PIXEL_GREEN_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/green.png")
-PIXEL_COLORLESS_PHYREXIAN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/colorless.png")
+PIXEL_WHITE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/white.png")
+PIXEL_BLUE_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/blue.png")
+PIXEL_BLACK_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/black.png")
+PIXEL_RED_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/red.png")
+PIXEL_GREEN_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/green.png")
+PIXEL_COLORLESS_PHYREXIAN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/mono/phyrexian/colorless.png")
 
-PIXEL_TWO_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/generic/white.png")
-PIXEL_TWO_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/generic/blue.png")
-PIXEL_TWO_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/generic/black.png")
-PIXEL_TWO_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/generic/red.png")
-PIXEL_TWO_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/generic/green.png")
+PIXEL_TWO_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/generic/white.png")
+PIXEL_TWO_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/generic/blue.png")
+PIXEL_TWO_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/generic/black.png")
+PIXEL_TWO_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/generic/red.png")
+PIXEL_TWO_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/hybrid/generic/green.png")
 
-PIXEL_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/variable/x.png")
-PIXEL_Y_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/variable/y.png")
+PIXEL_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/variable/x.png")
+PIXEL_Y_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/variable/y.png")
 
-PIXEL_ENERGY = open_image(f"{MANA_SYMBOLS_PATH}/showcase/pixel/energy.png")
+PIXEL_ENERGY = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/pixel/energy.png")
 
 # Showcase Wanted Poster Mana Symbols
-WANTED_POSTER_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/white.png")
-WANTED_POSTER_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/blue.png")
-WANTED_POSTER_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/black.png")
-WANTED_POSTER_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/red.png")
-WANTED_POSTER_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/green.png")
-WANTED_POSTER_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/colorless.png")
+WANTED_POSTER_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/white.png")
+WANTED_POSTER_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/blue.png")
+WANTED_POSTER_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/black.png")
+WANTED_POSTER_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/red.png")
+WANTED_POSTER_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/green.png")
+WANTED_POSTER_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/colorless.png")
 
-WANTED_POSTER_ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/0.png")
-WANTED_POSTER_ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/1.png")
-WANTED_POSTER_TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/2.png")
-WANTED_POSTER_THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/3.png")
-WANTED_POSTER_FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/4.png")
-WANTED_POSTER_FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/5.png")
-WANTED_POSTER_SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/6.png")
-WANTED_POSTER_SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/7.png")
-WANTED_POSTER_EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/8.png")
-WANTED_POSTER_NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/9.png")
+WANTED_POSTER_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/0.png")
+WANTED_POSTER_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/1.png")
+WANTED_POSTER_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/2.png")
+WANTED_POSTER_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/3.png")
+WANTED_POSTER_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/4.png")
+WANTED_POSTER_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/5.png")
+WANTED_POSTER_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/6.png")
+WANTED_POSTER_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/7.png")
+WANTED_POSTER_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/8.png")
+WANTED_POSTER_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/mono/9.png")
 
-WANTED_POSTER_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/variable/x.png")
+WANTED_POSTER_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/wanted_poster/variable/x.png")
 
 # Showcase Breaking News Mana Symbols
-BREAKING_NEWS_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/white.png")
-BREAKING_NEWS_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/blue.png")
-BREAKING_NEWS_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/black.png")
-BREAKING_NEWS_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/red.png")
-BREAKING_NEWS_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/green.png")
-BREAKING_NEWS_COLORLESS_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/colorless.png")
+BREAKING_NEWS_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/white.png")
+BREAKING_NEWS_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/blue.png")
+BREAKING_NEWS_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/black.png")
+BREAKING_NEWS_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/red.png")
+BREAKING_NEWS_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/green.png")
+BREAKING_NEWS_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/colorless.png")
 
-BREAKING_NEWS_ZERO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/0.png")
-BREAKING_NEWS_ONE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/1.png")
-BREAKING_NEWS_TWO_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/2.png")
-BREAKING_NEWS_THREE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/3.png")
-BREAKING_NEWS_FOUR_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/4.png")
-BREAKING_NEWS_FIVE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/5.png")
-BREAKING_NEWS_SIX_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/6.png")
-BREAKING_NEWS_SEVEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/7.png")
-BREAKING_NEWS_EIGHT_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/8.png")
-BREAKING_NEWS_NINE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/9.png")
+BREAKING_NEWS_ZERO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/0.png")
+BREAKING_NEWS_ONE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/1.png")
+BREAKING_NEWS_TWO_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/2.png")
+BREAKING_NEWS_THREE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/3.png")
+BREAKING_NEWS_FOUR_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/4.png")
+BREAKING_NEWS_FIVE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/5.png")
+BREAKING_NEWS_SIX_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/6.png")
+BREAKING_NEWS_SEVEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/7.png")
+BREAKING_NEWS_EIGHT_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/8.png")
+BREAKING_NEWS_NINE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/mono/9.png")
 
-BREAKING_NEWS_X_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/variable/x.png")
+BREAKING_NEWS_X_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/variable/x.png")
 
-BREAKING_NEWS_WHITE_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/white_blue.png")
-BREAKING_NEWS_WHITE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/white_black.png")
-BREAKING_NEWS_BLUE_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/blue_black.png")
-BREAKING_NEWS_BLUE_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/blue_red.png")
-BREAKING_NEWS_BLACK_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/black_red.png")
-BREAKING_NEWS_BLACK_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/black_green.png")
-BREAKING_NEWS_RED_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/red_green.png")
-BREAKING_NEWS_RED_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/red_white.png")
-BREAKING_NEWS_GREEN_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/green_white.png")
-BREAKING_NEWS_GREEN_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/green_blue.png")
-BREAKING_NEWS_COLORLESS_WHITE_MANA = open_image(
-    f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_white.png"
-)
-BREAKING_NEWS_COLORLESS_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_blue.png")
-BREAKING_NEWS_COLORLESS_BLACK_MANA = open_image(
-    f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_black.png"
-)
-BREAKING_NEWS_COLORLESS_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_red.png")
-BREAKING_NEWS_COLORLESS_GREEN_MANA = open_image(
-    f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_green.png"
-)
+BREAKING_NEWS_WHITE_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/white_blue.png")
+BREAKING_NEWS_WHITE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/white_black.png")
+BREAKING_NEWS_BLUE_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/blue_black.png")
+BREAKING_NEWS_BLUE_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/blue_red.png")
+BREAKING_NEWS_BLACK_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/black_red.png")
+BREAKING_NEWS_BLACK_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/black_green.png")
+BREAKING_NEWS_RED_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/red_green.png")
+BREAKING_NEWS_RED_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/red_white.png")
+BREAKING_NEWS_GREEN_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/green_white.png")
+BREAKING_NEWS_GREEN_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/green_blue.png")
+BREAKING_NEWS_COLORLESS_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_white.png")
+BREAKING_NEWS_COLORLESS_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_blue.png")
+BREAKING_NEWS_COLORLESS_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_black.png")
+BREAKING_NEWS_COLORLESS_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_red.png")
+BREAKING_NEWS_COLORLESS_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/colorless_green.png")
 
-BREAKING_NEWS_TWO_WHITE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/white.png")
-BREAKING_NEWS_TWO_BLUE_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/blue.png")
-BREAKING_NEWS_TWO_BLACK_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/black.png")
-BREAKING_NEWS_TWO_RED_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/red.png")
-BREAKING_NEWS_TWO_GREEN_MANA = open_image(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/green.png")
-BREAKING_NEWS_TWO_COLORLESS_MANA = open_image(
-    f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/colorless.png"
-)
+BREAKING_NEWS_TWO_WHITE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/white.png")
+BREAKING_NEWS_TWO_BLUE_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/blue.png")
+BREAKING_NEWS_TWO_BLACK_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/black.png")
+BREAKING_NEWS_TWO_RED_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/red.png")
+BREAKING_NEWS_TWO_GREEN_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/green.png")
+BREAKING_NEWS_TWO_COLORLESS_MANA = LazyImage(f"{MANA_SYMBOLS_PATH}/showcase/breaking_news/hybrid/generic/colorless.png")
 
 
 ###########
@@ -1978,19 +1974,19 @@ _BURNING_REVELATIONS_HYBRIDS = (
 BURNING_REVELATIONS_SYMBOL_PLACEHOLDER_KEY = {
     # Mono-Colored Mana
     **{
-        key: Symbol(open_image(f"{BURNING_REVELATIONS_MANA_PATH}/mono/{name}.png"))
+        key: Symbol(LazyImage(f"{BURNING_REVELATIONS_MANA_PATH}/mono/{name}.png"))
         for key, name in {**_BURNING_REVELATIONS_COLORS, "c": "colorless"}.items()
     },
     # Numbered Mana
-    **{str(n): Symbol(open_image(f"{BURNING_REVELATIONS_MANA_PATH}/mono/{n}.png")) for n in range(21)},
+    **{str(n): Symbol(LazyImage(f"{BURNING_REVELATIONS_MANA_PATH}/mono/{n}.png")) for n in range(21)},
     # Variable Mana
-    **{v: Symbol(open_image(f"{BURNING_REVELATIONS_MANA_PATH}/variable/{v}.png")) for v in "xyz"},
+    **{v: Symbol(LazyImage(f"{BURNING_REVELATIONS_MANA_PATH}/variable/{v}.png")) for v in "xyz"},
     # Tap
-    "t": Symbol(open_image(f"{BURNING_REVELATIONS_MANA_PATH}/tap/tap.png")),
+    "t": Symbol(LazyImage(f"{BURNING_REVELATIONS_MANA_PATH}/tap/tap.png")),
     # Standard Hybrid Mana, either order
     **{
         f"{a}/{b}": Symbol(
-            open_image(
+            LazyImage(
                 f"{BURNING_REVELATIONS_MANA_PATH}/hybrid/"
                 f"{_BURNING_REVELATIONS_COLORS[first]}_{_BURNING_REVELATIONS_COLORS[second]}.png"
             ),
@@ -2006,17 +2002,26 @@ SLAY_THE_SPIRE_MANA_PATH = f"{MANA_SYMBOLS_PATH}/the_one_set/showcase/slay_the_s
 _SLAY_THE_SPIRE_COLORS = {"w": "white", "u": "blue", "b": "black", "r": "red", "g": "green"}
 
 
-def _slay_the_spire_symbol(name: str, size_mult: float = 1.0) -> Symbol:
+def _slay_the_spire_size_ratio(image: Image.Image | None, size_mult: float) -> float:
     """
-    A Slay the Spire mana symbol, scaled up so the gem itself (not its faint shadow) is as big as a standard symbol,
-    which fills its whole image.
+    How much to scale a Slay the Spire mana symbol up so the gem itself (not its faint shadow) is as big as a
+    standard symbol, which fills its whole image.
     """
 
-    image = open_image(f"{SLAY_THE_SPIRE_MANA_PATH}/{name}.png")
     if image is None:
-        return Symbol(image)
+        return 1.0
     left, top, right, bottom = image.getchannel("A").point(lambda alpha: 255 if alpha > 128 else 0).getbbox()
-    return Symbol(image, size_mult * max(image.size) / max(right - left, bottom - top))
+    return size_mult * max(image.size) / max(right - left, bottom - top)
+
+
+def _slay_the_spire_symbol(name: str, size_mult: float = 1.0) -> Symbol:
+    """
+    A Slay the Spire mana symbol, scaled by its gem's size (see `_slay_the_spire_size_ratio`).
+    """
+
+    return Symbol(
+        LazyImage(f"{SLAY_THE_SPIRE_MANA_PATH}/{name}.png"), partial(_slay_the_spire_size_ratio, size_mult=size_mult)
+    )
 
 
 SLAY_THE_SPIRE_SYMBOL_PLACEHOLDER_KEY = {
@@ -2056,59 +2061,59 @@ SLAY_THE_SPIRE_SYMBOL_PLACEHOLDER_KEY = {
 }
 
 # Planeswalker Abilities
-PLANESWALKER_ABILITY_BODY_EVEN = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/body/even.png"))
-PLANESWALKER_ABILITY_BODY_ODD = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/body/odd.png"))
-PLANESWALKER_ABILITY_TOP_EVEN = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/top/even.png"))
-PLANESWALKER_ABILITY_TOP_ODD = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/top/odd.png"))
-PLANESWALKER_ABILITY_BODY_SOLID_EVEN = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/body/solid/even.png"))
-PLANESWALKER_ABILITY_BODY_SOLID_ODD = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/body/solid/odd.png"))
-PLANESWALKER_ABILITY_TOP_SOLID_EVEN = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/top/solid/even.png"))
-PLANESWALKER_ABILITY_TOP_SOLID_ODD = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/top/solid/odd.png"))
+PLANESWALKER_ABILITY_BODY_EVEN = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/body/even.png"))
+PLANESWALKER_ABILITY_BODY_ODD = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/body/odd.png"))
+PLANESWALKER_ABILITY_TOP_EVEN = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/top/even.png"))
+PLANESWALKER_ABILITY_TOP_ODD = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/top/odd.png"))
+PLANESWALKER_ABILITY_BODY_SOLID_EVEN = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/body/solid/even.png"))
+PLANESWALKER_ABILITY_BODY_SOLID_ODD = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/body/solid/odd.png"))
+PLANESWALKER_ABILITY_TOP_SOLID_EVEN = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/top/solid/even.png"))
+PLANESWALKER_ABILITY_TOP_SOLID_ODD = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/top/solid/odd.png"))
 
 # Planeswalker Ability Cost Borders
-PLANESWALKER_ABILITY_COST_BORDER_POSITIVE = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/cost/positive.png"))
-PLANESWALKER_ABILITY_COST_BORDER_NEGATIVE = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/cost/negative.png"))
-PLANESWALKER_ABILITY_COST_BORDER_NEUTRAL = Symbol(open_image(f"{FRAMES_PATH}/planeswalker/ability/cost/neutral.png"))
+PLANESWALKER_ABILITY_COST_BORDER_POSITIVE = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/cost/positive.png"))
+PLANESWALKER_ABILITY_COST_BORDER_NEGATIVE = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/cost/negative.png"))
+PLANESWALKER_ABILITY_COST_BORDER_NEUTRAL = Symbol(LazyImage(f"{FRAMES_PATH}/planeswalker/ability/cost/neutral.png"))
 
 # Saga
-SAGA_CHAPTER_FRAME = Symbol(open_image(f"{FRAMES_PATH}/saga/chapter.png"))
-SAGA_CHAPTER_DIVIDING_LINE = Symbol(open_image(f"{FRAMES_PATH}/saga/divider.png"), (1.0, 0.67))
-SAGA_BANNER_STRIPE = Symbol(open_image(f"{FRAMES_PATH}/saga/banner_stripe.png"))
+SAGA_CHAPTER_FRAME = Symbol(LazyImage(f"{FRAMES_PATH}/saga/chapter.png"))
+SAGA_CHAPTER_DIVIDING_LINE = Symbol(LazyImage(f"{FRAMES_PATH}/saga/divider.png"), (1.0, 0.67))
+SAGA_BANNER_STRIPE = Symbol(LazyImage(f"{FRAMES_PATH}/saga/banner_stripe.png"))
 
 # Class
-CLASS_HEADER = Symbol(open_image(f"{FRAMES_PATH}/class/header.png"))
+CLASS_HEADER = Symbol(LazyImage(f"{FRAMES_PATH}/class/header.png"))
 
 # Future Shifted
 FUTURE_SHIFTED_TYPE_ICON_KEY = {
-    "artifact": Symbol(open_image(f"{FRAMES_PATH}/showcase/future/type_icon/artifact.png")),
-    "creature": Symbol(open_image(f"{FRAMES_PATH}/showcase/future/type_icon/creature.png")),
-    "enchantment": Symbol(open_image(f"{FRAMES_PATH}/showcase/future/type_icon/enchantment.png")),
-    "instant": Symbol(open_image(f"{FRAMES_PATH}/showcase/future/type_icon/instant.png")),
-    "land": Symbol(open_image(f"{FRAMES_PATH}/showcase/future/type_icon/land.png")),
-    "planeswalker": Symbol(open_image(f"{FRAMES_PATH}/showcase/future/type_icon/planeswalker.png")),
-    "sorcery": Symbol(open_image(f"{FRAMES_PATH}/showcase/future/type_icon/sorcery.png")),
-    "multitype": Symbol(open_image(f"{FRAMES_PATH}/showcase/future/type_icon/multitype.png")),
+    "artifact": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/artifact.png")),
+    "creature": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/creature.png")),
+    "enchantment": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/enchantment.png")),
+    "instant": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/instant.png")),
+    "land": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/land.png")),
+    "planeswalker": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/planeswalker.png")),
+    "sorcery": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/sorcery.png")),
+    "multitype": Symbol(LazyImage(f"{FRAMES_PATH}/showcase/future/type_icon/multitype.png")),
 }
 
 # Lorcana
-LORCANA_MANA_COST_MEDALLION = Symbol(open_image(f"{FRAMES_PATH}/the_one_set/showcase/lorcana/mana_cost/medallion.png"))
-LORCANA_MANA_COST_HEXAGON = Symbol(open_image(f"{FRAMES_PATH}/the_one_set/showcase/lorcana/mana_cost/hexagon.png"))
+LORCANA_MANA_COST_MEDALLION = Symbol(LazyImage(f"{FRAMES_PATH}/the_one_set/showcase/lorcana/mana_cost/medallion.png"))
+LORCANA_MANA_COST_HEXAGON = Symbol(LazyImage(f"{FRAMES_PATH}/the_one_set/showcase/lorcana/mana_cost/hexagon.png"))
 
 # Slay the Spire
 SLAY_THE_SPIRE_PATH = f"{FRAMES_PATH}/the_one_set/showcase/slay_the_spire"
 SLAY_THE_SPIRE_MANA_COST_ORBS = {
-    color: Symbol(open_image(f"{SLAY_THE_SPIRE_PATH}/mana_cost/{color}.png"))
+    color: Symbol(LazyImage(f"{SLAY_THE_SPIRE_PATH}/mana_cost/{color}.png"))
     for color in ("white", "blue", "black", "red", "green", "colorless")
 }
 SLAY_THE_SPIRE_TYPE_PLAQUES = {
-    rarity: open_image(f"{SLAY_THE_SPIRE_PATH}/type_plaque/{rarity}.png")
+    rarity: LazyImage(f"{SLAY_THE_SPIRE_PATH}/type_plaque/{rarity}.png")
     for rarity in ("common", "uncommon", "rare", "mythic", "lato")
 }
 
 # Other
-RULES_DIVIDING_LINE = Symbol(open_image("images/other/divider.png"))
-LIGHT_RULES_DIVIDING_LINE = Symbol(open_image("images/other/light_divider.png"))
-BURNING_REVELATIONS_RULES_DIVIDING_LINE = Symbol(open_image("images/other/burning_revelations_divider.png"))
-LORCANA_RULES_DIVIDING_LINE = Symbol(open_image("images/other/lorcana_divider.png"))
-ARTIST_BRUSH = Symbol(open_image("images/collector_info/artist_brush.png"), 1.25)
-BLACK_BRUSH = Symbol(open_image("images/collector_info/black_brush.png"), recolorable=True)
+RULES_DIVIDING_LINE = Symbol(LazyImage("images/other/divider.png"))
+LIGHT_RULES_DIVIDING_LINE = Symbol(LazyImage("images/other/light_divider.png"))
+BURNING_REVELATIONS_RULES_DIVIDING_LINE = Symbol(LazyImage("images/other/burning_revelations_divider.png"))
+LORCANA_RULES_DIVIDING_LINE = Symbol(LazyImage("images/other/lorcana_divider.png"))
+ARTIST_BRUSH = Symbol(LazyImage("images/collector_info/artist_brush.png"), 1.25)
+BLACK_BRUSH = Symbol(LazyImage("images/collector_info/black_brush.png"), recolorable=True)

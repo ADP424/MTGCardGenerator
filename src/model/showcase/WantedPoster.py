@@ -24,7 +24,7 @@ from model.Symbol import Symbol
 WANTED_POSTER_TEXT_COLOR = (82, 60, 41)  # #523c29
 
 # The default artist brush, but tintable so it can be drawn in the dark footer color
-WANTED_POSTER_ARTIST_BRUSH = Symbol(ARTIST_BRUSH.image, ARTIST_BRUSH.size_ratio, recolorable=True)
+WANTED_POSTER_ARTIST_BRUSH = Symbol(ARTIST_BRUSH.source, ARTIST_BRUSH.size_ratio, recolorable=True)
 
 # Block directives that apply to the whole title, so they're copied onto both the title and subtitle lines
 WANTED_POSTER_TITLE_FLAGS = ("{last}", "{center}")
@@ -34,11 +34,6 @@ class WantedPoster(RegularCard):
     """
     A layered image representing a card with the Outlaws of Thunder Junction "Wanted Poster" showcase frame
     and all the collection info on it, with all relevant card metadata.
-
-    The title is split into a large name line and a smaller subtitle line underneath it: at the first newline
-    in the title if there is one, otherwise right after the first comma (e.g. "Geralf, the Fleshwright" becomes
-    "GERALF," over "THE FLESHWRIGHT"). The mana cost runs down the right side of the art instead of across the
-    title bar.
 
     Attributes
     ----------
@@ -82,14 +77,14 @@ class WantedPoster(RegularCard):
         # Symbols
         self.MANA_SYMBOL_KEY = WANTED_POSTER_SYMBOL_PLACEHOLDER_KEY
 
-        # Mana Cost (a vertical column down the right side of the art)
+        # Mana Cost
         self.MANA_COST_X = 1813
         self.MANA_COST_Y = 625
         self.MANA_COST_SYMBOL_SIZE = 95
         self.MANA_COST_SYMBOL_STEP = 107
         self.MANA_COST_MAX_SYMBOLS = 6
 
-        # Title Text (the large name line)
+        # Title Text
         self.TITLE_BOX_X = 61
         self.TITLE_BOX_Y = 219
         self.TITLE_BOX_HEIGHT = 210
@@ -101,7 +96,7 @@ class WantedPoster(RegularCard):
         self.TITLE_FONT_COLOR = WANTED_POSTER_TEXT_COLOR
         self.TITLE_TEXT_ALIGN = "center"
 
-        # Subtitle Text (the smaller epithet line under the name)
+        # Subtitle Text
         self.SUBTITLE_BOX_Y = 408
         self.SUBTITLE_BOX_HEIGHT = 130
         self.SUBTITLE_BOTTOM_Y = 538
@@ -145,7 +140,7 @@ class WantedPoster(RegularCard):
         # Watermark
         self.WATERMARK_HEIGHT_TO_RULES_TEXT_HEIGHT_SCALE = 0.95
 
-        # Set / Rarity Symbol (right-aligned and vertically centered next to the type line)
+        # Set / Rarity Symbol
         self.SET_SYMBOL_X = 1860
         self.SET_SYMBOL_WIDTH = 241
         self.SET_SYMBOL_RIGHT_X = 1860
@@ -205,8 +200,7 @@ class WantedPoster(RegularCard):
         if len(raw_title) == 0 or "{skip}" in raw_title:
             return
 
-        # Pull out {offset:...} etc. first so the comma inside "(x, y)" can't be mistaken for the split point,
-        # then hand the same directives/flags to both lines so they move together
+        # Pull out {offset:...} etc. first so the comma inside "(x, y)" can't be mistaken for the split point
         title, directives = self._extract_directives(raw_title)
         flags = "".join(flag for flag in WANTED_POSTER_TITLE_FLAGS if flag in title)
         for flag in WANTED_POSTER_TITLE_FLAGS:

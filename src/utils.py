@@ -2,6 +2,7 @@ import math
 import re
 import warnings
 from datetime import MINYEAR, datetime
+from functools import lru_cache
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
@@ -146,11 +147,15 @@ def draw_text(
     draw.bitmap((origin_x, origin_y), fill_mask, fill=fill)
 
 
+@lru_cache(maxsize=512)
 def load_font(filepath: str, size: int) -> ImageFont.FreeTypeFont:
     """
     Load a TrueType font using the Raqm layout engine, which is required for correct shaping
     (conjuncts, ligatures, glyph reordering) of complex scripts like Bengali, Devanagari, Tamil,
     and Arabic. Falls back to Pillow's basic layout if Raqm isn't available in this environment.
+
+    Fonts are cached and shared, since fitting text to a box asks for the same ones at many sizes on
+    every card. Never modify the returned font (e.g. with `set_variation_by_name`).
 
     Parameters
     ----------
@@ -192,9 +197,49 @@ def open_image(filepath: str) -> Image.Image | None:
     """
 
     try:
-        return Image.open(filepath).convert("RGBA")
+        image = Image.open(filepath)
     except FileNotFoundError:
         return None
+
+    if image.mode == "RGBA":
+        image.load()  # converting would needlessly copy it
+        return image
+    return image.convert("RGBA")
+
+
+class LazyImage:
+    """
+    An image file that's only opened the first time it's needed.
+
+    Attributes
+    ----------
+    filepath: str
+        The path to the image.
+    """
+
+    def __init__(self, filepath: str):
+        self.filepath = filepath
+        self._image: Image.Image | None = None
+        self._loaded = False
+
+    def __getstate__(self) -> dict:
+        # Reopening the file is cheaper than sending its pixels to a worker process
+        return {"filepath": self.filepath, "_image": None, "_loaded": False}
+
+    def get(self) -> Image.Image | None:
+        """
+        Get the image, opening it if it hasn't been already.
+
+        Returns
+        -------
+        Image | None
+            The image, or None if the file doesn't exist.
+        """
+
+        if not self._loaded:
+            self._image = open_image(self.filepath)
+            self._loaded = True
+        return self._image
 
 
 def paste_image(image: Image.Image, base_image: Image.Image, position: tuple[int, int]) -> Image.Image:
